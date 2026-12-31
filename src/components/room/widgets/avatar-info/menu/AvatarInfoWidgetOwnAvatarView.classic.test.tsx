@@ -5,12 +5,14 @@ import type { AvatarInfoUser } from '../../../../../api';
 import { AvatarInfoWidgetOwnAvatarView } from './AvatarInfoWidgetOwnAvatarView';
 
 const mocks = vi.hoisted(() => ({
+    activeEffectType: 0,
     config: new Map<string, unknown>(),
     createLinkEvent: vi.fn(),
     effectId: 0,
     handItemBlocked: false,
     hasClub: true,
     hasVip: true,
+    isActionPrevented: vi.fn(),
     posture: 'std',
     sendDanceMessage: vi.fn(),
     sendExpressionMessage: vi.fn(),
@@ -23,7 +25,9 @@ afterEach(() => {
     cleanup();
     vi.clearAllMocks();
     mocks.config.clear();
+    mocks.activeEffectType = 0;
     mocks.effectId = 0;
+    mocks.isActionPrevented.mockReset();
     mocks.handItemBlocked = false;
     mocks.hasClub = true;
     mocks.hasVip = true;
@@ -41,6 +45,7 @@ vi.mock('@octane/renderer', () => ({
         WAVE: { ordinal: 1 }
     },
     CreateLinkEvent: mocks.createLinkEvent,
+    GetAvatarRenderManager: () => ({ isActionPrevented: mocks.isActionPrevented }),
     GetRoomEngine: () => ({ activeRoomHasHanditemControlBlocked: mocks.handItemBlocked }),
     RoomControllerLevel: { GUEST: 0 },
     RoomObjectCategory: { UNIT: 100 },
@@ -75,7 +80,7 @@ vi.mock('../../../../../hooks', () => ({
             sendSignMessage: mocks.sendSignMessage
         }
     }),
-    useAvatarEffects: () => ({ effects: [], activeEffectType: 0 }),
+    useAvatarEffects: () => ({ effects: [{ type: 4 }], activeEffectType: mocks.activeEffectType }),
     useWiredTools: () => ({ openInspectionForUser: vi.fn(), showInspectButton: mocks.showInspectButton })
 }));
 
@@ -185,6 +190,26 @@ describe('AIR own-avatar menu', () => {
         expect(mocks.createLinkEvent).toHaveBeenCalledWith('customize/show');
         expect(mocks.createLinkEvent).toHaveBeenCalledWith('badge-leaderboard/show');
         expect(onClose).toHaveBeenCalledTimes(3);
+    });
+
+    it.each([true, false])('lets somebody dance with an effect on as the avatar actions of the hotel say (club: %s)', (hasClub) => {
+        mocks.hasClub = hasClub;
+        mocks.activeEffectType = 4;
+        mocks.isActionPrevented.mockReturnValue(true);
+        renderMenu();
+        fireEvent.click(screen.getByText('widget.memenu.dance'));
+        expect(screen.queryByText('widget.memenu.dance1')).toBeNull();
+        expect(mocks.sendDanceMessage).not.toHaveBeenCalled();
+        expect(mocks.isActionPrevented).toHaveBeenCalledWith('fx', '4', 'dance');
+
+        cleanup();
+        mocks.isActionPrevented.mockReturnValue(false);
+        renderMenu();
+        fireEvent.click(screen.getByText('widget.memenu.dance'));
+
+        if (hasClub) fireEvent.click(screen.getByText('widget.memenu.dance3'));
+
+        expect(mocks.sendDanceMessage).toHaveBeenCalledWith(hasClub ? 3 : 1);
     });
 
     it('hides drop hand item while the room blocks hand items (ConfigurationItemStates)', () => {

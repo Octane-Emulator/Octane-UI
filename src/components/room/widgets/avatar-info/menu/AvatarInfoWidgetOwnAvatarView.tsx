@@ -2,6 +2,7 @@ import {
     AvatarAction,
     AvatarExpressionEnum,
     CreateLinkEvent,
+    GetAvatarRenderManager,
     GetRoomEngine,
     RoomControllerLevel,
     RoomObjectCategory,
@@ -108,9 +109,11 @@ export const AvatarInfoWidgetOwnAvatarView: FC<AvatarInfoWidgetOwnAvatarViewProp
     const { effects: inventoryEffects = [], activeEffectType = 0 } = useAvatarEffects();
     // Official hasEffectOn: only an effect from the effects inventory in use counts, so riding or swimming does not.
     const hasActiveEffect = activeEffectType > 0 && inventoryEffects.some((effect) => effect.type === activeEffectType);
+    // The official client never has anybody dance with an effect on. Here the hotel says so in its HabboAvatarActions.json.
+    const isDancePrevented = hasActiveEffect && GetAvatarRenderManager().isActionPrevented('fx', activeEffectType.toString(), 'dance');
     const isRidingHorse = IsRidingHorse();
     const isSwimming = SWIM_EFFECTS.includes(activeEffectId);
-    const [mode, setMode] = useState(isDancing && hasClub && !hasActiveEffect ? MODE_CLUB_DANCES : MODE_NORMAL);
+    const [mode, setMode] = useState(isDancing && hasClub && !isDancePrevented ? MODE_CLUB_DANCES : MODE_NORMAL);
     const { roomSession = null } = useRoom('roomSession');
     const isHandItemBlocked = GetRoomEngine().activeRoomHasHanditemControlBlocked;
     const { openInspectionForUser, showInspectButton } = useWiredTools('openInspectionForUser', 'showInspectButton');
@@ -277,12 +280,12 @@ export const AvatarInfoWidgetOwnAvatarView: FC<AvatarInfoWidgetOwnAvatarViewProp
                                 </ContextMenuListItemView>
                             )}
                             {hasClub && !isRidingHorse && (
-                                <ContextMenuListItemView disabled={hasActiveEffect} icon={<FaMusic />} onClick={() => processAction('dance_menu')}>
+                                <ContextMenuListItemView disabled={isDancePrevented} icon={<FaMusic />} onClick={() => processAction('dance_menu')}>
                                     {LocalizeText('widget.memenu.dance')}
                                 </ContextMenuListItemView>
                             )}
                             {!isDancing && !hasClub && !isRidingHorse && (
-                                <ContextMenuListItemView disabled={hasActiveEffect} icon={<FaMusic />} onClick={() => processAction('dance')}>
+                                <ContextMenuListItemView disabled={isDancePrevented} icon={<FaMusic />} onClick={() => processAction('dance')}>
                                     {LocalizeText('widget.memenu.dance')}
                                 </ContextMenuListItemView>
                             )}
