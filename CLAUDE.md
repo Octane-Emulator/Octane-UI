@@ -720,6 +720,10 @@ An exception is one line above the code, with the real reason, never "needed" or
   `src/assets/images/hotelview/daynight_ghosts.png`, 64 x 64 cells cut out with `object-position`, a different one each pass through
   the flight's `animationiteration`; `DayNightGhost.ts` holds the cells and the pick, and mirrors number 9, the only one drawn looking right); all plain elements inside the half hour's `.octane-daynight-stack`. When the half hour changes
   to another look, the old stack stays on top and fades out (`useLeavingSlot`). Reduced motion turns the movement off.
+  On phones (`is-fitted`) and touch-only screens the details are painted still, and shooting star, ghost and fade are left out:
+  an animated element makes the browser give every picture over it its own GPU layer (3000 x 1185 px times the pixel ratio),
+  over a gigabyte on a phone, whose browser then reloads the page in a loop. Never animate anything in the scene there. The
+  CMS front page has the same rules (`Octane-CMS/themes/simple-theme/daynight.css`).
 - Hotel view Christmas decoration (scene editor switch "Christmas decoration", `christmasEnabled` on the scene: a trailing
   boolean of the landing and save-scene packets, column `hotelview_landing_settings.christmas_enabled`, default off):
   `hotel-view/HotelViewChristmasView.tsx` (mounted in `.octane-hotel-view` and as `HandheldHotelView`'s `overlay`, follows the open
