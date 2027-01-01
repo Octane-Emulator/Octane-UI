@@ -44,3 +44,10 @@ export const getAchievementScoreText = (achievement: AchievementData): string =>
 
 /** A share 0 to 1 of two counts, 0 when there is nothing to count. */
 export const getProgressRatio = (progress: number, maxProgress: number): number => (maxProgress > 0 ? Math.min(1, Math.max(0, progress / maxProgress)) : 0);
+
+/**
+ * Whether the wired of this room can progress the achievement. The badge of a level is `ACH_<name><level>`; the room's list has
+ * the name, or as Habbo sends it the name without its `WF_`.
+ */
+export const isAchievementOfRoom = (achievement: AchievementData, enabled: readonly string[]): boolean =>
+    enabled.some((name) => [name, `WF_${name}`].some((code) => achievement.badgeId === `ACH_${code}${achievement.level}`));

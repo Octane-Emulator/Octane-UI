@@ -284,6 +284,38 @@ export const createVariablesWebApiClient = (options: VariablesWebApiClientOption
         return key ? [READ_KEY_HEADER, key] : null;
     };
 
+    const readResponse = async <T>(response: Response): Promise<T> => {
+        rateLimit = {
+            limit: readHeaderNumber(response.headers, 'X-RateLimit-Limit'),
+            remaining: readHeaderNumber(response.headers, 'X-RateLimit-Remaining'),
+            reset: readHeaderNumber(response.headers, 'X-RateLimit-Reset')
+        };
+
+        if (!response.ok) {
+            const code = (await readErrorCode(response)) ?? STATUS_CODES[response.status] ?? 'wired.variables.internal_error';
+            let retryAfter: number | null = null;
+
+            if (response.status === 429) {
+                retryAfter = parseRetryAfter(response.headers.get('Retry-After'), now()) ?? DEFAULT_RETRY_AFTER_SECONDS;
+                blockedUntil = now() + retryAfter * 1000;
+            }
+
+            throw new VariablesWebApiError(response.status, code, code, retryAfter);
+        }
+
+        if (response.status === 204) return undefined as T;
+
+        try {
+            return (await response.json()) as T;
+        } catch {
+            throw new VariablesWebApiError(
+                response.status,
+                'invalid_response',
+                localizeWithFallback('octane.wired.the_server_sent_an_unreadable_response', 'The server sent an unreadable response')
+            );
+        }
+    };
+
     const request = async <T>(method: string, path: string, requestOptions: RequestOptions): Promise<T> => {
         const current = now();
 
@@ -314,10 +346,9 @@ export const createVariablesWebApiClient = (options: VariablesWebApiClientOption
 
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
-        let response: Response;
-
+        // The time also counts for the body: an answer that stops halfway would be waited for forever.
         try {
-            response = await fetchImpl(url, {
+            const response = await fetchImpl(url, {
                 method,
                 headers,
                 body: hasBody ? JSON.stringify(requestOptions.body) : undefined,
@@ -326,9 +357,12 @@ export const createVariablesWebApiClient = (options: VariablesWebApiClientOption
                 cache: 'no-store',
                 referrerPolicy: 'no-referrer'
             });
+
+            return await readResponse<T>(response);
         } catch (error) {
             if (controller.signal.aborted)
                 throw new VariablesWebApiError(0, 'timeout', localizeWithFallback('octane.wired.the_request_timed_out', 'The request timed out'));
+            if (error instanceof VariablesWebApiError) throw error;
 
             throw new VariablesWebApiError(
                 0,
@@ -337,36 +371,6 @@ export const createVariablesWebApiClient = (options: VariablesWebApiClientOption
             );
         } finally {
             clearTimeout(timer);
-        }
-
-        rateLimit = {
-            limit: readHeaderNumber(response.headers, 'X-RateLimit-Limit'),
-            remaining: readHeaderNumber(response.headers, 'X-RateLimit-Remaining'),
-            reset: readHeaderNumber(response.headers, 'X-RateLimit-Reset')
-        };
-
-        if (!response.ok) {
-            const code = (await readErrorCode(response)) ?? STATUS_CODES[response.status] ?? 'wired.variables.internal_error';
-            let retryAfter: number | null = null;
-
-            if (response.status === 429) {
-                retryAfter = parseRetryAfter(response.headers.get('Retry-After'), now()) ?? DEFAULT_RETRY_AFTER_SECONDS;
-                blockedUntil = now() + retryAfter * 1000;
-            }
-
-            throw new VariablesWebApiError(response.status, code, code, retryAfter);
-        }
-
-        if (response.status === 204) return undefined as T;
-
-        try {
-            return (await response.json()) as T;
-        } catch {
-            throw new VariablesWebApiError(
-                response.status,
-                'invalid_response',
-                localizeWithFallback('octane.wired.the_server_sent_an_unreadable_response', 'The server sent an unreadable response')
-            );
         }
     };
 

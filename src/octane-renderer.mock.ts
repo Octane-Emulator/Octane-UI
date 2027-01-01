@@ -383,6 +383,7 @@ export class NavigatorSearchEvent extends MessageEvent {}
 export class RoomEnterErrorEvent extends MessageEvent {}
 export class RoomEntryInfoMessageEvent extends MessageEvent {}
 export class RoomForwardEvent extends MessageEvent {}
+export class MuteAllInRoomEvent extends MessageEvent {}
 export class RoomScoreEvent extends MessageEvent {}
 export class RoomSettingsUpdatedEvent extends MessageEvent {}
 export class UserEventCatsEvent extends MessageEvent {}

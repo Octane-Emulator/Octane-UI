@@ -36,7 +36,7 @@ export const WiredExtraAchievementEnablerView: FC = () => {
                     <textarea
                         className="form-control form-control-sm"
                         maxLength={ACHIEVEMENT_ENABLER_MAX_LENGTH}
-                        placeholder={localizeWithFallback('wiredfurni.params.achievement_enabler.placeholder', 'ACH_MyGame1, ACH_MyGame2')}
+                        placeholder={localizeWithFallback('wiredfurni.params.achievement_enabler.placeholder', 'WF_MyGame, WF_MyRace')}
                         rows={3}
                         value={text}
                         onChange={(event) => setText(event.target.value)}

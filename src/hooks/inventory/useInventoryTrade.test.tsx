@@ -35,7 +35,8 @@ vi.mock('@octane/renderer', () => {
                 return [];
             }
         },
-        GetSessionDataManager: () => ({ userId: 1 })
+        GetSessionDataManager: () => ({ userId: 1 }),
+        OctaneEventType: { SOCKET_REAUTHENTICATED: 'SOCKET_REAUTHENTICATED' }
     };
 });
 vi.mock('@/state/useSharedHook', () => ({
@@ -68,7 +69,10 @@ vi.mock('../../api', async () => {
         TradingNotificationType: {}
     };
 });
-vi.mock('../events', () => ({ useMessageEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler) }));
+vi.mock('../events', () => ({
+    useMessageEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler),
+    useOctaneEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler)
+}));
 vi.mock('../notification', () => ({ useNotificationActions: () => ({ simpleAlert: vi.fn(), showTradeAlert: vi.fn() }) }));
 vi.mock('./useInventoryFurni', () => ({ useInventoryFurni: () => ({ groupItems: [], setGroupItems: vi.fn(), activate: vi.fn(), deactivate: vi.fn() }) }));
 
@@ -126,5 +130,17 @@ describe('useInventoryTrade', () => {
         expect(result.current.tradeState).toBe(TradeState.TRADING_STATE_CONFIRMING);
 
         vi.useRealTimers();
+    });
+
+    it('closes the trade when the connection was lost and is back', () => {
+        const { result } = renderHook(() => useInventoryTrade());
+
+        act(() => handlers.get(TradingOpenEvent)({ getParser: () => ({ userID: 1, otherUserID: 2, userCanTrade: true, otherUserCanTrade: true }) }));
+        expect(result.current.isTrading).toBe(true);
+
+        act(() => handlers.get('SOCKET_REAUTHENTICATED')({}));
+
+        expect(result.current.isTrading).toBe(false);
+        expect(result.current.ownUser).toBeNull();
     });
 });

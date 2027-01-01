@@ -36,6 +36,8 @@ export const HotelViewNextLimitedRareWidget: FC<{ fallback: ReactNode; title: st
     const open = () => {
         if (rare.offerId > 0) CreateLinkEvent(`catalog/open/offerId/${rare.offerId}`);
         else if (rare.pageId > 0) CreateLinkEvent(`catalog/open/${rare.pageId}`);
+        // The hotel set no offer and no page (the emulator's defaults): the catalogue itself.
+        else CreateLinkEvent('catalog/open');
     };
 
     return (

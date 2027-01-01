@@ -326,6 +326,7 @@ export const CustomizeNickIconView: FC = () => {
 
     const handleIconAction = (item: INickIconItem) => {
         setIsLoading(true);
+        setPurchaseError('');
 
         if (!item.owned) {
             SendMessageComposer(new PurchaseNickIconComposer(item.iconKey));

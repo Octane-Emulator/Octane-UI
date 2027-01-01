@@ -18,6 +18,8 @@ export const VARIABLES_EXPLORER_PAGE_SIZE = 50;
 const REQUEST_PAGE_RATELIMIT = 400;
 
 interface HoldersPage {
+    /** What the holders are: the filter may already ask for another kind that is not read yet. */
+    kind: WebApiTargetKind;
     page: number;
     total: number;
     holders: IWiredVariableHolder[];
@@ -31,7 +33,7 @@ export const useVariablesExplorerHolders = (client: VariablesWebApiClient, scope
     const [scrollKey, setScrollKey] = useState(0);
     const [status, setStatus] = useState('');
     const requestId = useRef(0);
-    const total = useRef<number | null>(null);
+    const total = useRef<{ kind: WebApiTargetKind; count: number } | null>(null);
 
     const load = async (requested: number, kind: WebApiTargetKind, sort: string) => {
         const id = ++requestId.current;
@@ -39,7 +41,7 @@ export const useVariablesExplorerHolders = (client: VariablesWebApiClient, scope
 
         try {
             // Habbo's pages carry no total: count on the first page of a filter, then keep it.
-            const knownTotal = requested > 1 ? total.current : null;
+            const knownTotal = requested > 1 && total.current?.kind === kind ? total.current.count : null;
             const [result, count] = await Promise.all([
                 client.listEntries(scope, name, kind, requested, VARIABLES_EXPLORER_PAGE_SIZE, option.sort, option.order),
                 knownTotal === null ? client.countEntries(scope, name, kind) : Promise.resolve(knownTotal)
@@ -49,10 +51,13 @@ export const useVariablesExplorerHolders = (client: VariablesWebApiClient, scope
 
             const entries = result?.entries ?? [];
 
-            total.current = Math.max(count, (requested - 1) * VARIABLES_EXPLORER_PAGE_SIZE + entries.length);
+            const counted = Math.max(count, (requested - 1) * VARIABLES_EXPLORER_PAGE_SIZE + entries.length);
+
+            total.current = { kind, count: counted };
             setPage({
+                kind,
                 page: result?.page ?? requested,
-                total: total.current,
+                total: counted,
                 holders: entries.map((entry) => webApiEntryToHolder(entry, scope, kind))
             });
             setScrollKey((key) => key + 1);

@@ -1,5 +1,5 @@
 import { type FC, useEffect, useMemo, useState } from 'react';
-import { fromOfficialVariableTarget, LocalizeText, localizeWithFallback, toOfficialVariableTarget, WiredFurniType } from '../../../../api';
+import { fromOfficialVariableTarget, LocalizeText, toOfficialVariableTarget, WiredFurniType } from '../../../../api';
 import { visibleWiredTargets } from '../../../../api/wired/WiredContextTarget';
 import contextVariableIcon from '../../../../assets/images/wired/var/icon_source_context_clean.png';
 import furniVariableIcon from '../../../../assets/images/wired/var/icon_source_furni.png';
@@ -41,7 +41,7 @@ const TARGET_BUTTONS: Array<{ key: ConditionVariableTargetType; icon: string; di
     { key: 'user', icon: userVariableIcon },
     { key: 'context', icon: contextVariableIcon }
 ];
-const CONTEXT_SOURCE_OPTIONS = [{ value: SOURCE_TRIGGER, label: localizeWithFallback('wiredfurni.params.sources.context', 'Current execution') }];
+const CONTEXT_SOURCE_OPTIONS = [{ value: SOURCE_TRIGGER, label: 'wiredfurni.params.sources.context' }];
 
 const getTargetValue = (value: ConditionVariableTargetType) => {
     switch (value) {

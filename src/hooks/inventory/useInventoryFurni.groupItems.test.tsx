@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 const { handlers } = vi.hoisted(() => ({ handlers: new Map<unknown, (event: unknown) => void>() }));
 
 vi.mock('@octane/renderer', () => ({
+    OctaneEventType: { SOCKET_REAUTHENTICATED: 'SOCKET_REAUTHENTICATED' },
     FurnitureListAddOrUpdateEvent: class {},
     FurnitureListComposer: class {},
     FurnitureListEvent: class {},
@@ -26,7 +27,10 @@ vi.mock('../../api', () => ({
     UnseenItemCategory: { FURNI: 1 }
 }));
 vi.mock('../../events', () => ({ InventoryFurniAddedEvent: class {} }));
-vi.mock('../events', () => ({ useMessageEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler) }));
+vi.mock('../events', () => ({
+    useMessageEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler),
+    useOctaneEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler)
+}));
 vi.mock('../useSharedVisibility', () => ({ useSharedVisibility: () => ({ isVisible: false, activate: vi.fn(), deactivate: vi.fn() }) }));
 vi.mock('./useInventoryUnseenTracker', () => ({ useInventoryUnseenTracker: () => ({ isUnseen: () => false, resetCategory: () => false }) }));
 // The packet reducer is reduced to what this test needs: it drops the group the packet names.
@@ -68,6 +72,18 @@ describe('useInventoryFurni group items', () => {
         act(() => result.current.setListNeeded(false));
         act(() => result.current.setListNeeded(true));
         rerender();
+
+        expect(SendMessageComposer).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks for the list again once the connection is back', () => {
+        const { result } = renderHook(() => useInventoryFurni());
+
+        act(() => result.current.setListNeeded(true));
+        vi.mocked(SendMessageComposer).mockClear();
+        act(() => result.current.setListNeeded(false));
+        act(() => handlers.get('SOCKET_REAUTHENTICATED')({}));
+        act(() => result.current.setListNeeded(true));
 
         expect(SendMessageComposer).toHaveBeenCalledTimes(1);
     });

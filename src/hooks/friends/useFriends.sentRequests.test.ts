@@ -2,12 +2,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const { handlers, on } = vi.hoisted(() => {
+const { handlers, notices, on } = vi.hoisted(() => {
     const handlers = new Map<unknown, (event: unknown) => void>();
     const on = (type: unknown, handler: (event: unknown) => void) => {
         for (const key of Array.isArray(type) ? type : [type]) handlers.set(key, handler);
     };
-    return { handlers, on };
+    return { handlers, notices: [] as unknown[], on };
 });
 
 vi.mock('@octane/renderer', async (importOriginal) => {
@@ -30,7 +30,9 @@ vi.mock('@/state/useSharedHook', () => ({
     registerSharedHook: () => {}
 }));
 vi.mock('../events', () => ({ useMessageEvent: on, useOctaneEvent: on }));
-vi.mock('../notification', () => ({ useNotificationActions: () => ({ simpleAlert: () => {}, showConfirm: () => {} }) }));
+vi.mock('../notification', () => ({
+    useNotificationActions: () => ({ simpleAlert: () => {}, showConfirm: () => {}, showSingleBubble: (text: string) => notices.push(text) })
+}));
 vi.mock('../../api', async (importOriginal) => ({
     ...(await importOriginal<typeof import('../../api')>()),
     GetSessionDataManager: () => ({ userId: 1 }),
@@ -106,5 +108,22 @@ describe('useFriends sent requests', () => {
 
             expect(result.current.canRequestFriend(7)).toBe(false);
         });
+    });
+
+    it('compares a friend update with the one right before it', () => {
+        const online = () => ({
+            getParser: () => ({ categories: [], updatedFriends: [{ id: 5, name: 'five', online: true }], addedFriends: [], removedFriendIds: [] })
+        });
+        const { result } = renderHook(() => useFriends());
+
+        act(() => handlers.get(FriendListUpdateEvent)(listUpdate([5], [])));
+        notices.length = 0;
+        act(() => {
+            handlers.get(FriendListUpdateEvent)(online());
+            handlers.get(FriendListUpdateEvent)(online());
+        });
+
+        expect(result.current.friends.map((friend) => friend.id)).toEqual([5]);
+        expect(notices).toHaveLength(1);
     });
 });

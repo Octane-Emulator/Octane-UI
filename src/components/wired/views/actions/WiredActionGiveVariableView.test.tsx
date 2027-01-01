@@ -126,4 +126,13 @@ describe('WiredActionGiveVariableView initial value (AIR GiveVariable + ValueOrV
         expect(field()).toBeDisabled();
         expect(baseProps.validate()).toBe(true);
     });
+
+    it('keeps the initial value while the definition of the saved variable is not there', () => {
+        trigger = { stringData: '', intData: [1, 0, 12, 1, 0, -10, 0], variableIds: ['user:77'] };
+        render(<WiredActionGiveVariableView />);
+
+        expect(field()).toHaveValue('12');
+        baseProps.save();
+        expect(setIntParams).toHaveBeenLastCalledWith([1, 0, 12, 1, 0, -10, 0]);
+    });
 });

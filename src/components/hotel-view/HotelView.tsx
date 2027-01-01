@@ -690,6 +690,9 @@ export const HotelView: FC = () => {
 
         if (!preset || !editingSlot) return;
 
+        // Another widget starts with the settings of its own, in the place the slot has.
+        const { positionX, positionY } = parseSlotConfig(editingSlot.configJson);
+
         setEditingSlot({
             ...editingSlot,
             type,
@@ -699,7 +702,7 @@ export const HotelView: FC = () => {
             link: preset.link,
             progress: type === 'bonus' ? editingSlot.progress : 0,
             progressLabel: type === 'bonus' ? editingSlot.progressLabel : '',
-            configJson: serializeSlotConfig(getDefaultConfig(type))
+            configJson: serializeSlotConfig({ ...getDefaultConfig(type), positionX, positionY })
         });
     };
 
@@ -725,9 +728,10 @@ export const HotelView: FC = () => {
 
         const isCountdown =
             editingSlot.type === 'nextlimitedrarecountdown' || editingSlot.type === 'expiringcatalogpage' || editingSlot.type === 'expiringcatalogpagesmall';
-        const endsAt = isCountdown && countdownInput ? parseEditableCountdown(countdownInput) : null;
+        const typedCountdown = isCountdown ? countdownInput.trim() : '';
+        const endsAt = typedCountdown ? parseEditableCountdown(typedCountdown) : null;
 
-        if (isCountdown && countdownInput && !endsAt) return;
+        if (typedCountdown && !endsAt) return;
 
         const slotToSave = endsAt
             ? {
@@ -738,7 +742,9 @@ export const HotelView: FC = () => {
                       ...(editingSlot.type === 'nextlimitedrarecountdown' ? { useServerLTD: false } : {})
                   })
               }
-            : editingSlot;
+            : isCountdown
+              ? { ...editingSlot, configJson: serializeSlotConfig({ ...parseSlotConfig(editingSlot.configJson), endsAt: undefined }) }
+              : editingSlot;
 
         SendMessageComposer(new HotelViewLandingSaveComposer(slotToSave));
         setEditingSlot(null);
@@ -808,11 +814,14 @@ export const HotelView: FC = () => {
         const slot = landingData.slots.find((value) => value.id === slotDrag.slotId);
 
         if (position && slot) {
-            const updatedSlot = {
-                ...slot,
-                configJson: serializeSlotConfig({ ...parseSlotConfig(slot.configJson), positionX: position.x, positionY: position.y })
-            };
+            const moved = (value: IHotelViewLandingSlot) => ({
+                ...value,
+                configJson: serializeSlotConfig({ ...parseSlotConfig(value.configJson), positionX: position.x, positionY: position.y })
+            });
+            const updatedSlot = moved(slot);
 
+            // Its editor may be open: saving that must not put the slot back.
+            setEditingSlot((current) => (current?.id === slot.id ? moved(current) : current));
             setLandingData((current) => ({ ...current, slots: current.slots.map((value) => (value.id === updatedSlot.id ? updatedSlot : value)) }));
             SendMessageComposer(new HotelViewLandingSaveComposer(updatedSlot));
         }
@@ -924,12 +933,10 @@ export const HotelView: FC = () => {
 
         if (position) {
             const key = sceneKeyOf(position.target);
-            const updatedScene = {
-                ...scene,
-                [`${key}X`]: position.x,
-                [`${key}Y`]: position.y
-            } as IHotelViewLandingScene;
+            const moved = { [`${key}X`]: position.x, [`${key}Y`]: position.y };
+            const updatedScene = { ...scene, ...moved } as IHotelViewLandingScene;
 
+            setEditingScene((current) => (current ? { ...current, ...moved } : current));
             setLandingData((current) => ({ ...current, scene: updatedScene }));
             SendMessageComposer(new HotelViewLandingSaveSceneComposer(updatedScene));
         }
@@ -1241,6 +1248,8 @@ export const HotelView: FC = () => {
                             className="hotelview-countdown-editor-input"
                             value={countdownInput}
                             placeholder="DD/MM/YYYY HH:mm"
+                            pattern="\s*\d{2}/\d{2}/\d{4}\s+\d{2}:\d{2}\s*"
+                            title="DD/MM/YYYY HH:mm"
                             onChange={(event) => {
                                 setCountdownInput(event.target.value);
 

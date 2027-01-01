@@ -46,9 +46,11 @@ export const useNextLimitedRare = (enabled: boolean) => {
         return () => window.clearInterval(interval);
     }, [enabled, request]);
 
-    // _rcc601b2adde9c2: one more request a second after the countdown ends.
+    // _rcc601b2adde9c2: one more request a second after the countdown ends. Only when that is before the next refresh:
+    // every answer starts the wait anew, and a browser timer of more than 24 days fires at once, which would ask the
+    // server again and again without a pause.
     useEffect(() => {
-        if (!enabled || !rare || rare.appearsInSeconds <= 0) return;
+        if (!enabled || !rare || rare.appearsInSeconds <= 0 || rare.appearsInSeconds * 1000 > NEXT_LIMITED_RARE_REFRESH_MS) return;
 
         const timeout = window.setTimeout(request, (rare.appearsInSeconds + 1) * 1000);
 

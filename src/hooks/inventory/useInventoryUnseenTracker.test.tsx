@@ -1,5 +1,6 @@
 /* @vitest-environment jsdom */
 import { act, renderHook } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 const { handlers, sent } = vi.hoisted(() => ({ handlers: new Map<unknown, (event: unknown) => void>(), sent: [] as unknown[] }));
@@ -80,5 +81,36 @@ describe('useInventoryUnseenTracker', () => {
         expect(reset).toBe(true);
         expect(result.current.getFullCount).toBe(0);
         expect(sent).toContainEqual(expect.objectContaining({ category: UnseenItemCategory.RENTABLE }));
+    });
+
+    it('knows an item is new in the packet right behind the one that says so', () => {
+        const { result } = renderHook(() => useInventoryUnseenTracker());
+        const before = result.current.isUnseen;
+        let isNew = false;
+
+        act(() => {
+            handlers.get(UnseenItemsEvent)(unseen({ [UnseenItemCategory.PET]: [4] }));
+            // The pet itself arrives before React renders again.
+            isNew = before(UnseenItemCategory.PET, 4);
+        });
+
+        expect(isNew).toBe(true);
+        // Whoever draws by it has to be drawn again.
+        expect(result.current.isUnseen).not.toBe(before);
+    });
+
+    it('resets a category once, and says so', () => {
+        const { result } = renderHook(() => useInventoryUnseenTracker(), { wrapper: StrictMode });
+        const answers: boolean[] = [];
+
+        act(() => handlers.get(UnseenItemsEvent)(unseen({ [UnseenItemCategory.BOT]: [6] })));
+        sent.length = 0;
+        act(() => {
+            answers.push(result.current.resetCategory(UnseenItemCategory.BOT));
+            answers.push(result.current.resetCategory(UnseenItemCategory.BOT));
+        });
+
+        expect(answers).toEqual([true, false]);
+        expect(sent).toHaveLength(1);
     });
 });

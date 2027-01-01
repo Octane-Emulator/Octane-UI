@@ -5,13 +5,14 @@ import {
     FurnitureListInvalidateEvent,
     type FurnitureListItemParser,
     FurnitureListRemovedEvent,
-    FurnitureListRemoveMultipleEvent
+    FurnitureListRemoveMultipleEvent,
+    OctaneEventType
 } from '@octane/renderer';
 import { type SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
 import { createSharedFieldsHook, registerSharedHook } from '@/state/useSharedHook';
 import { DispatchUiEvent, type GroupItem, getGroupItemKey, mergeFurniFragments, SendMessageComposer, UnseenItemCategory } from '../../api';
 import { InventoryFurniAddedEvent } from '../../events';
-import { useMessageEvent } from '../events';
+import { useMessageEvent, useOctaneEvent } from '../events';
 import { useSharedVisibility } from '../useSharedVisibility';
 import {
     applyFurnitureListAddOrUpdate,
@@ -109,6 +110,12 @@ const useInventoryFurniState = () => {
 
         updateGroupItems(applyMergedFurnitureList(groupItemsRef.current, merged, context));
         setIsLoaded(true);
+    });
+
+    // What changed while the connection was gone was never told: the list is asked for again.
+    useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED, () => {
+        fragmentsRef.current = null;
+        setNeedsUpdate(true);
     });
 
     useMessageEvent<FurnitureListInvalidateEvent>(FurnitureListInvalidateEvent, () => {

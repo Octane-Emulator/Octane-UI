@@ -225,6 +225,22 @@ describe('SoundboardContentView', () => {
         expect(onPlay.mock.calls.map(([sound]) => sound.id)).toEqual([2]);
     });
 
+    test('a pad held by its own cooldown is held on the shelf as well, with the time left', () => {
+        const onPlay = vi.fn();
+        renderContent([11, 2], { onPlay, padCooldownSeconds: { 11: 65 } });
+
+        const shelf = within(screen.getByTestId('soundboard-shelf'));
+        const held = shelf.getByRole('button', { name: 'Sound 11, soundboard.pad.held 1:05' });
+
+        expect(held).toHaveAttribute('aria-disabled', 'true');
+        expect(held).toHaveTextContent('1:05');
+        fireEvent.click(held);
+        expect(onPlay).not.toHaveBeenCalled();
+
+        fireEvent.click(shelf.getByRole('button', { name: 'Applauso' }));
+        expect(onPlay).toHaveBeenCalledWith(sounds[1]);
+    });
+
     test('shows the seconds left while cooling down', () => {
         renderContent([], { isCoolingDown: true, cooldownRemainingSeconds: 3, cooldownTotalSeconds: 4 });
 

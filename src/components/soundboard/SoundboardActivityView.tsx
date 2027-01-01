@@ -15,6 +15,8 @@ export interface SoundboardActivityViewProps {
     silencedUserIds: number[];
     silencedUserNames: Record<number, string>;
     isCoolingDown: boolean;
+    /** Seconds left per pad held by its own cooldown, by sound id. */
+    padCooldownSeconds?: Readonly<Record<number, number>>;
     onReplay: (sound: DisplaySoundboardSound) => void;
     onSilence: (userId: number, username: string) => void;
     onUnsilence: (userId: number) => void;
@@ -40,6 +42,7 @@ export const SoundboardActivityView: FC<SoundboardActivityViewProps> = ({
     silencedUserIds,
     silencedUserNames,
     isCoolingDown,
+    padCooldownSeconds = {},
     onReplay,
     onSilence,
     onUnsilence,
@@ -57,6 +60,7 @@ export const SoundboardActivityView: FC<SoundboardActivityViewProps> = ({
                     <ul className="soundboard-activity__list" aria-label={LocalizeText('soundboard.tab.activity')}>
                         {entries.map((entry) => {
                             const sound = soundsById.get(entry.soundId);
+                            const locked = isCoolingDown || (padCooldownSeconds[entry.soundId] ?? 0) > 0;
                             const canSilence = entry.userId > 0 && entry.userId !== ownUserId && !silenced.has(entry.userId);
 
                             return (
@@ -72,8 +76,8 @@ export const SoundboardActivityView: FC<SoundboardActivityViewProps> = ({
                                                 type="button"
                                                 className="soundboard-activity__action"
                                                 aria-label={LocalizeText('soundboard.activity.replay', ['sound'], [entry.soundName])}
-                                                aria-disabled={isCoolingDown}
-                                                onClick={() => !isCoolingDown && onReplay(sound)}
+                                                aria-disabled={locked}
+                                                onClick={() => !locked && onReplay(sound)}
                                             >
                                                 <FaPlay aria-hidden="true" />
                                             </BaseButton>

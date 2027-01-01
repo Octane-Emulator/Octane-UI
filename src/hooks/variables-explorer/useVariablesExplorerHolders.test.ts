@@ -52,4 +52,16 @@ describe('useVariablesExplorerHolders', () => {
         await waitFor(() => expect(countEntries).toHaveBeenCalledTimes(2));
         expect(listEntries).toHaveBeenLastCalledWith('furni', 'lamp', 'wall-items-bc', 1, VARIABLES_EXPLORER_PAGE_SIZE, 'value', 'desc');
     });
+
+    it('goes on saying what the shown holders are when another kind could not be read', async () => {
+        const { client, listEntries } = fakeClient(3);
+        const { result } = renderHook(() => useVariablesExplorerHolders(client, 'furni', 'lamp'));
+
+        await waitFor(() => expect(result.current.page?.kind).toBe('furni'));
+        listEntries.mockRejectedValueOnce(new Error('offline'));
+        act(() => result.current.changeFilters('wall-items-bc', 'id_asc'));
+
+        await waitFor(() => expect(result.current.status).not.toBe(''));
+        expect(result.current.page?.kind).toBe('furni');
+    });
 });

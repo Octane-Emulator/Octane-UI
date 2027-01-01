@@ -195,4 +195,18 @@ describe('WiredTriggerVariableChangedView trigger mode', () => {
         expect(setStringParam).toHaveBeenLastCalledWith('');
         expect(setVariableIds).toHaveBeenLastCalledWith([]);
     });
+
+    it('keeps the ticks for got and lost while looking at the variables of the room', () => {
+        trigger = { intData: [1, 1, 1, 7], stringData: 'custom:5' };
+        render(<WiredTriggerVariableChangedView />);
+        openSections();
+
+        const got = () => screen.getByRole('checkbox', { name: 'wiredfurni.params.variables.trigger_options.0' });
+
+        expect(got()).toHaveAttribute('aria-checked', 'true');
+        fireEvent.click(screen.getByAltText('global').closest('button'));
+        expect(got()).toHaveAttribute('aria-checked', 'false');
+        fireEvent.click(screen.getByAltText('user').closest('button'));
+        expect(got()).toHaveAttribute('aria-checked', 'true');
+    });
 });

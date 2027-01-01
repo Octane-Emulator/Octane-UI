@@ -83,7 +83,8 @@ describe('Wired variable picker', () => {
         open();
         fireEvent.change(screen.getByRole('textbox'), { target: { value: 'old event' } });
         expect(screen.getByRole('button', { name: 'wiredfurni.variable_picker.tab.search' })).toHaveAttribute('aria-pressed', 'true');
-        expect(rowNames()).toEqual(['event.variable_update.old_value']);
+        // The box variable and AIR's built-in one.
+        expect(rowNames()).toEqual(['event.variable_update.old_value', '@event.variable_update.old_value']);
         fireEvent.change(screen.getByRole('textbox'), { target: { value: 'deposit' } });
         // The box variables and AIR's built-in @event.transaction_complete.deposit.* parts.
         expect(rowNames()).toEqual(['event', '@event']);

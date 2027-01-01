@@ -38,7 +38,10 @@ vi.mock('../../api', async (importOriginal) => ({
     GetRoomSession: () => null,
     SendMessageComposer: vi.fn()
 }));
-vi.mock('../events', () => ({ useMessageEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler) }));
+vi.mock('../events', () => ({
+    useMessageEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler),
+    useOctaneEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler)
+}));
 vi.mock('../notification', () => ({ useNotificationActions: () => ({ simpleAlert: vi.fn(), showTradeAlert: vi.fn() }) }));
 vi.mock('./useInventoryUnseenTracker', () => ({ useInventoryUnseenTracker: () => ({ isUnseen: () => false, resetCategory: () => false }) }));
 

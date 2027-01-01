@@ -10,7 +10,7 @@ import {
 } from '@octane/renderer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createSharedFieldsHook, registerSharedHook } from '@/state/useSharedHook';
-import { AchievementCategory, AchievementUtilities, GetConfigurationList, SendMessageComposer } from '../../api';
+import { AchievementCategory, AchievementUtilities, GetConfigurationList, isAchievementOfRoom, SendMessageComposer } from '../../api';
 import { useMessageEvent, useOctaneEvent } from '../events';
 import { useWiredContextMenuStore } from '../rooms/widgets/wiredContextMenuStore';
 import { useWiredUIStore } from '../wired/wiredUIStore';
@@ -57,8 +57,7 @@ const useAchievementsState = () => {
     const selectedCategory = achievementCategories.find((category) => category.code === selectedCategoryCode) ?? null;
     const visibleAchievements =
         selectedCategory?.achievements.filter(
-            (achievement) =>
-                selectedCategory.code !== 'wired_games' || (achievement.code.startsWith('WF_') && enabledWiredAchievements.includes(achievement.code.slice(3)))
+            (achievement) => selectedCategory.code !== 'wired_games' || isAchievementOfRoom(achievement, enabledWiredAchievements)
         ) ?? [];
     const selectedAchievement =
         visibleAchievements.find((achievement) => achievement.achievementId === selectedAchievementId) ?? visibleAchievements[0] ?? null;
@@ -209,7 +208,11 @@ const useAchievementsState = () => {
         selectedCategory,
         selectedAchievement,
         visibleAchievements,
-        hasWiredAchievements: enabledWiredAchievements.length > 0,
+        // Only when its window has something to show.
+        hasWiredAchievements: achievementCategories.some(
+            (category) =>
+                category.code === 'wired_games' && category.achievements.some((achievement) => isAchievementOfRoom(achievement, enabledWiredAchievements))
+        ),
         enabledWiredAchievements,
         isLoaded,
         isVisible,

@@ -197,7 +197,14 @@ export const SoundboardContentView: FC<SoundboardContentViewProps> = ({
                 </div>
 
                 {!query.trim() && !!shelfSounds.length && (
-                    <SoundboardShelfView label={shelfLabel} sounds={shelfSounds} disabled={isCoolingDown} playingSoundId={playingSoundId} onPlay={onPlay} />
+                    <SoundboardShelfView
+                        label={shelfLabel}
+                        sounds={shelfSounds}
+                        disabled={isCoolingDown}
+                        playingSoundId={playingSoundId}
+                        padCooldowns={padCooldownSeconds}
+                        onPlay={onPlay}
+                    />
                 )}
 
                 <fieldset className="soundboard-chips min-w-auto" aria-label={LocalizeText('soundboard.categories')}>
@@ -425,6 +432,7 @@ export const SoundboardView: FC = () => {
                     silencedUserIds={silencedUserIds}
                     silencedUserNames={silencedUserNames}
                     isCoolingDown={isCoolingDown}
+                    padCooldownSeconds={padCooldowns}
                     onReplay={play}
                     onSilence={silenceUser}
                     onUnsilence={unsilenceUser}

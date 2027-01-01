@@ -1,10 +1,10 @@
-import { BadgeReceivedEvent, BadgesEvent, RequestBadgesComposer, SetActivatedBadgesComposer } from '@octane/renderer';
+import { BadgeReceivedEvent, BadgesEvent, OctaneEventType, RequestBadgesComposer, SetActivatedBadgesComposer } from '@octane/renderer';
 import { useEffect, useRef, useState } from 'react';
 import { createSharedFieldsHook, registerSharedHook } from '@/state/useSharedHook';
 import { SendMessageComposer, UnseenItemCategory } from '../../api';
 import { rememberBadgeRarityFromPacket, rememberReceivedBadgeRarity } from '../../api/badges/badgeRarity';
 import { buildWornBadgePacket, getWornBadgeSlotCount } from '../../api/badges/badgeSlots';
-import { useMessageEvent } from '../events';
+import { useMessageEvent, useOctaneEvent } from '../events';
 import { useSharedVisibility } from '../useSharedVisibility';
 import { createTrailingSender } from './badgeWearSender';
 import { findBadgeCodeWithId, replaceBadgeCode } from './inventoryBadgeCodes';
@@ -113,6 +113,11 @@ const useInventoryBadgesState = () => {
         const isNew = (code: string) => isUnseen(UnseenItemCategory.BADGE, ids.get(code) ?? 0);
 
         setBadgeCodes([...allBadgeCodes.filter(isNew), ...allBadgeCodes.filter((code) => !isNew(code))]);
+    });
+
+    // What changed while the connection was gone was never told: the list is asked for again.
+    useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED, () => {
+        setNeedsUpdate(true);
     });
 
     useMessageEvent<BadgeReceivedEvent>(BadgeReceivedEvent, (event) => {

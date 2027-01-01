@@ -1,56 +1,151 @@
 /* @vitest-environment jsdom */
 
-import { describe, expect, it } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-/**
- * Pure aggregation logic of the bulk path — modelled after the
- * `runBulk` reducer inside `useHousekeepingActions.ts`. The hook
- * itself is hard to drive cleanly in jsdom because it pulls
- * the shared state bridge, `useNotificationActions`, and the renderer-SDK mock through
- * a long transitive import chain. The actual aggregation is the
- * interesting bit and isolating it keeps the test fast + readable.
- *
- * Mirror of the production logic — if the hook's reducer changes,
- * this test should change with it.
- */
+const mocks = vi.hoisted(() => ({
+    api: {} as Record<string, (...args: unknown[]) => Promise<unknown>>,
+    store: {} as Record<string, unknown>,
+    bubble: vi.fn()
+}));
 
-type Outcome = PromiseSettledResult<{ ok: boolean } | null>;
+vi.mock('../../api', async () => {
+    const validation = await vi.importActual<object>('../../api/housekeeping/HousekeepingValidation');
+    const actions = await vi.importActual<object>('../../api/housekeeping/HousekeepingActionType');
 
-const aggregate = (settled: Outcome[]): { ok: number; failed: number } => {
-    let ok = 0;
-    let failed = 0;
+    return {
+        ...validation,
+        ...actions,
+        GetRoomSession: () => null,
+        HousekeepingApi: mocks.api,
+        HousekeepingErrorKey: { NONE: 'none' },
+        LocalizeText: (key: string) => key,
+        NotificationBubbleType: { INFO: 'info' }
+    };
+});
+vi.mock('../notification', () => ({ useNotificationActions: () => ({ showSingleBubble: mocks.bubble }) }));
+vi.mock('./useHousekeepingStore', () => ({ useHousekeepingStore: () => mocks.store }));
 
-    for (const outcome of settled) {
-        if (outcome.status === 'fulfilled' && outcome.value && outcome.value.ok !== false) ok++;
-        else failed++;
-    }
+import { useHousekeepingActions } from './useHousekeepingActions';
 
-    return { ok, failed };
+type Selected = { id: number; [key: string]: unknown } | null;
+
+/** A selection as the store keeps it: a value, or a change of the value that is there by then. */
+const selection = (start: Selected) => {
+    const box = {
+        current: start,
+        set: (next: Selected | ((value: Selected) => Selected)) => {
+            box.current = typeof next === 'function' ? next(box.current) : next;
+        }
+    };
+
+    return box;
 };
 
-const ok = (): Outcome => ({ status: 'fulfilled', value: { ok: true } });
-const fail = (): Outcome => ({ status: 'fulfilled', value: { ok: false } });
-const rejected = (): Outcome => ({ status: 'rejected', reason: new Error('net') });
-const nullValue = (): Outcome => ({ status: 'fulfilled', value: null });
+let user: ReturnType<typeof selection>;
+let room: ReturnType<typeof selection>;
+let done: ReturnType<typeof vi.fn>;
 
-describe('bulk aggregation (mirrors useHousekeepingActions.runBulk)', () => {
-    it('counts only `ok: true` results as success', () => {
-        expect(aggregate([ok(), ok(), ok()])).toEqual({ ok: 3, failed: 0 });
+beforeEach(() => {
+    for (const key of Object.keys(mocks.api)) delete mocks.api[key];
+    user = selection({ id: 7, username: 'Alice', rank: 1 });
+    room = selection({ id: 70, name: 'Old', isLocked: false, settings: null });
+    done = vi.fn();
+    mocks.bubble.mockReset();
+    mocks.store = {
+        selectedUser: user.current,
+        selectedRoom: room.current,
+        setSelectedUser: user.set,
+        setSelectedRoom: room.set,
+        markActionPending: vi.fn(),
+        markActionDone: done,
+        recordActionMetric: vi.fn(),
+        revealPassword: vi.fn()
+    };
+});
+
+describe('bulk actions', () => {
+    const ban = async (answers: (() => Promise<unknown>)[]) => {
+        mocks.api.banUser = vi.fn(async (id: number) => answers[id - 1]()) as never;
+
+        const { result } = renderHook(() => useHousekeepingActions());
+
+        return result.current.banUsersBulk(
+            answers.map((_, index) => index + 1),
+            'spam',
+            18
+        );
+    };
+    const ok = async () => ({ ok: true });
+    const refused = async () => ({ ok: false });
+    const broken = async () => {
+        throw new Error('net');
+    };
+    const nothing = async () => null;
+
+    it('says that all of them succeeded', async () => {
+        expect(await ban([ok, ok])).toEqual({ ok: 2, failed: 0 });
+        expect(done).toHaveBeenLastCalledWith(null, 'housekeeping.bulk.success');
     });
 
-    it('counts `ok: false` results as failures', () => {
-        expect(aggregate([ok(), fail(), ok()])).toEqual({ ok: 2, failed: 1 });
+    it('says so when some of them failed', async () => {
+        expect(await ban([ok, refused, broken, nothing])).toEqual({ ok: 1, failed: 3 });
+        expect(done).toHaveBeenLastCalledWith('housekeeping.bulk.partial', null);
     });
 
-    it('counts rejected promises as failures (not crashes)', () => {
-        expect(aggregate([ok(), rejected(), ok()])).toEqual({ ok: 2, failed: 1 });
+    it('says so when all of them failed', async () => {
+        expect(await ban([refused, broken])).toEqual({ ok: 0, failed: 2 });
+        expect(done).toHaveBeenLastCalledWith('housekeeping.bulk.failed', null);
     });
 
-    it('counts null-result responses as failures (server returned nothing meaningful)', () => {
-        expect(aggregate([ok(), nullValue(), ok()])).toEqual({ ok: 2, failed: 1 });
+    it('does nothing for an empty selection', async () => {
+        expect(await ban([])).toEqual({ ok: 0, failed: 0 });
+        expect(done).not.toHaveBeenCalled();
+    });
+});
+
+describe('an answer that comes after something else was selected', () => {
+    it('changes the rank on the card that is still open', async () => {
+        mocks.api.setUserRank = async () => ({ ok: true });
+
+        const { result } = renderHook(() => useHousekeepingActions());
+
+        await act(async () => void (await result.current.setUserRank(7, 3)));
+        expect(user.current).toMatchObject({ id: 7, rank: 3 });
     });
 
-    it('returns 0/0 for an empty input — no division-by-zero', () => {
-        expect(aggregate([])).toEqual({ ok: 0, failed: 0 });
+    it('leaves the card of the next user open', async () => {
+        mocks.api.setUserRank = async () => {
+            user.set({ id: 8, username: 'Bob', rank: 2 });
+
+            return { ok: true };
+        };
+
+        const { result } = renderHook(() => useHousekeepingActions());
+
+        await act(async () => void (await result.current.setUserRank(7, 3)));
+        expect(user.current).toEqual({ id: 8, username: 'Bob', rank: 2 });
+    });
+
+    it.each(['openRoom', 'closeRoom', 'deleteRoom'] as const)('leaves the page of the next room open after %s', async (action) => {
+        mocks.api[action] = async () => {
+            room.set({ id: 71, name: 'Next' });
+
+            return { ok: true };
+        };
+
+        const { result } = renderHook(() => useHousekeepingActions());
+
+        await act(async () => void (await result.current[action](70)));
+        expect(room.current).toEqual({ id: 71, name: 'Next' });
+    });
+
+    it('closes the page of a room that was deleted', async () => {
+        mocks.api.deleteRoom = async () => ({ ok: true });
+
+        const { result } = renderHook(() => useHousekeepingActions());
+
+        await act(async () => void (await result.current.deleteRoom(70)));
+        expect(room.current).toBeNull();
     });
 });

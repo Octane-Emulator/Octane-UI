@@ -33,7 +33,7 @@ vi.mock('@octane/renderer', async (importOriginal) => {
     });
 });
 vi.mock('../../hooks', () => ({
-    useFurnitureYoutubeWidget: () => ({ objectId: -1, videoId: null, currentVideoState: 0, hasControl: false }),
+    useFurnitureYoutubeWidget: () => ({ objectId: -1, videoId: null, currentVideoState: 0, hasControl: false, onClose: () => {} }),
     useHasPermission: () => false,
     useMessageEvent: on,
     useOctaneEvent: on

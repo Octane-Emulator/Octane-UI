@@ -319,6 +319,8 @@ export const BadgeCreatorView: FC = () => {
         setEditingBadgeId(badge.badgeId);
         setName(badge.name || '');
         setDescription(badge.description || '');
+        // Empty until its picture is here: Save would write the drawing of before over this badge.
+        setGrid(emptyGrid());
         try {
             const loaded = await loadGridFromUrl(badge.url);
             if (request === editRequestRef.current) setGrid(loaded);

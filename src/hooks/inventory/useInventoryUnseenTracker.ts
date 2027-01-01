@@ -1,5 +1,5 @@
 import { UnseenItemsEvent, UnseenResetCategoryComposer, UnseenResetItemsComposer } from '@octane/renderer';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { createSharedFieldsHook, registerSharedHook } from '@/state/useSharedHook';
 import { getInventoryIconUnseenCount, SendMessageComposer } from '../../api';
 import { useMessageEvent } from '../events';
@@ -9,6 +9,7 @@ const sendResetItemsMessage = (category: number, itemIds: number[]) => SendMessa
 
 const useInventoryUnseenTrackerState = () => {
     const [unseenItems, setUnseenItems] = useState<Map<number, number[]>>(new Map());
+    const unseenItemsRef = useRef(unseenItems);
 
     const getCount = useCallback((category: number) => unseenItems.get(category)?.length || 0, [unseenItems]);
 
@@ -16,107 +17,74 @@ const useInventoryUnseenTrackerState = () => {
     // a count on the inventory icon that nothing in the inventory marked or cleared.
     const getFullCount = useMemo(() => getInventoryIconUnseenCount(getCount), [getCount]);
 
-    const resetCategory = useCallback((category: number) => {
-        let didReset = true;
+    // Every change is worked out from the latest map and committed once. Inside a state updater the packets were sent
+    // when React ran it, and the answer of a reset was given before that.
+    const commit = useCallback((next: Map<number, number[]>) => {
+        unseenItemsRef.current = next;
+        setUnseenItems(next);
+    }, []);
 
-        setUnseenItems((prevValue) => {
-            if (!prevValue.has(category)) {
-                didReset = false;
+    const resetCategory = useCallback(
+        (category: number) => {
+            if (!unseenItemsRef.current.has(category)) return false;
 
-                return prevValue;
-            }
+            const next = new Map(unseenItemsRef.current);
 
-            const newValue = new Map(prevValue);
-
-            newValue.delete(category);
-
+            next.delete(category);
+            commit(next);
             sendResetCategoryMessage(category);
 
-            return newValue;
-        });
-
-        return didReset;
-    }, []);
-
-    const resetItems = useCallback((category: number, itemIds: number[]) => {
-        let didReset = true;
-
-        setUnseenItems((prevValue) => {
-            if (!prevValue.has(category)) {
-                didReset = false;
-
-                return prevValue;
-            }
-
-            const newValue = new Map(prevValue);
-            const existing = newValue.get(category);
-
-            // Replace the per-category array instead of splicing the one still
-            // referenced by the previous Map, and filter (an absent id used to
-            // splice(indexOf=-1) and drop the wrong last element).
-            if (existing)
-                newValue.set(
-                    category,
-                    existing.filter((id) => !itemIds.includes(id))
-                );
-
-            sendResetItemsMessage(category, itemIds);
-
-            return newValue;
-        });
-
-        return didReset;
-    }, []);
-
-    const isUnseen = useCallback(
-        (category: number, itemId: number) => {
-            if (!unseenItems.has(category)) return false;
-
-            const items = unseenItems.get(category);
-
-            return items.indexOf(itemId) >= 0;
+            return true;
         },
-        [unseenItems]
+        [commit]
     );
 
-    const removeUnseen = useCallback((category: number, itemId: number) => {
-        setUnseenItems((prevValue) => {
-            if (!prevValue.has(category)) return prevValue;
+    const removeIds = useCallback(
+        (category: number, itemIds: number[]) => {
+            const existing = unseenItemsRef.current.get(category);
 
-            const newValue = new Map(prevValue);
-            const items = newValue.get(category);
+            if (!existing?.some((id) => itemIds.includes(id))) return;
 
-            // Clone the array rather than splicing the one shared with prevValue.
-            if (items && items.indexOf(itemId) >= 0)
-                newValue.set(
+            // The array is replaced, as the map before still holds it.
+            commit(
+                new Map(unseenItemsRef.current).set(
                     category,
-                    items.filter((id) => id !== itemId)
-                );
+                    existing.filter((id) => !itemIds.includes(id))
+                )
+            );
+        },
+        [commit]
+    );
 
-            return newValue;
-        });
-    }, []);
+    const resetItems = useCallback(
+        (category: number, itemIds: number[]) => {
+            if (!unseenItemsRef.current.has(category)) return false;
+
+            removeIds(category, itemIds);
+            sendResetItemsMessage(category, itemIds);
+
+            return true;
+        },
+        [removeIds]
+    );
+
+    // Read from the latest map: the packet that brings an item comes right behind the one that says it is new, before
+    // the next render. A new function whenever the map changes, so that whoever draws by it is drawn again.
+    const isUnseen = useMemo(() => {
+        void unseenItems;
+
+        return (category: number, itemId: number) => unseenItemsRef.current.get(category)?.includes(itemId) ?? false;
+    }, [unseenItems]);
+
+    const removeUnseen = useCallback((category: number, itemId: number) => removeIds(category, [itemId]), [removeIds]);
 
     useMessageEvent<UnseenItemsEvent>(UnseenItemsEvent, (event) => {
         const parser = event.getParser();
+        const next = new Map(unseenItemsRef.current);
 
-        setUnseenItems((prevValue) => {
-            const newValue = new Map(prevValue);
+        for (const category of parser.categories) next.set(category, [...new Set([...(next.get(category) ?? []), ...parser.getItemsByCategory(category)])]);
 
-            for (const category of parser.categories) {
-                // Clone the existing array so we never push into the one still
-                // referenced by the previous (shallow-copied) Map.
-                const merged = [...(newValue.get(category) ?? [])];
-
-                const itemIds = parser.getItemsByCategory(category);
-
-                for (const itemId of itemIds) if (merged.indexOf(itemId) === -1) merged.push(itemId);
-
-                newValue.set(category, merged);
-            }
-
-            return newValue;
-        });
+        commit(next);
     });
 
     return { getCount, getFullCount, resetCategory, resetItems, isUnseen, removeUnseen };

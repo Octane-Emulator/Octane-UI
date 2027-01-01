@@ -76,6 +76,12 @@ const useFriendsStore = () => {
     const [settings, setSettings] = useState<MessengerSettings>(null);
     const [offlineMessagesReady, setOfflineMessagesReady] = useState(false);
     const friendsRef = useRef<MessengerFriend[]>([]);
+    // The list is known to the next packet at once. Set inside a state updater it was that of the last render, so two
+    // updates right after each other said twice that a friend came online, or not at all.
+    const commitFriends = (next: MessengerFriend[]) => {
+        friendsRef.current = next;
+        setFriends(next);
+    };
     // The friend request an error may answer. Accepting answers with the same error codes, so an accept sent after the
     // request takes its place, and an error that comes late belongs to something else.
     const lastRequestedFriendIdRef = useRef<number>(-1);
@@ -248,22 +254,18 @@ const useFriendsStore = () => {
     useMessageEvent<FriendListFragmentEvent>(FriendListFragmentEvent, (event) => {
         const parser = event.getParser();
 
-        setFriends((prevValue) => {
-            const newValue = [...prevValue];
+        const newValue = [...friendsRef.current];
 
-            for (const friend of parser.fragment) {
-                const index = newValue.findIndex((existingFriend) => existingFriend.id === friend.id);
-                const newFriend = new MessengerFriend();
-                newFriend.populate(friend);
+        for (const friend of parser.fragment) {
+            const index = newValue.findIndex((existingFriend) => existingFriend.id === friend.id);
+            const newFriend = new MessengerFriend();
+            newFriend.populate(friend);
 
-                if (index > -1) newValue[index] = newFriend;
-                else newValue.push(newFriend);
-            }
+            if (index > -1) newValue[index] = newFriend;
+            else newValue.push(newFriend);
+        }
 
-            friendsRef.current = newValue;
-
-            return newValue;
-        });
+        commitFriends(newValue);
 
         if (parser.totalFragments === 0 || parser.fragmentNumber >= parser.totalFragments - 1) setOfflineMessagesReady(true);
     });
@@ -292,35 +294,31 @@ const useFriendsStore = () => {
 
         if (settledIds.size) setSentRequests((prevValue) => prevValue.filter((userId) => !settledIds.has(userId)));
 
-        setFriends((prevValue) => {
-            const newValue = [...prevValue];
+        const newValue = [...friendsRef.current];
 
-            const processUpdate = (friend: FriendParser) => {
-                const index = newValue.findIndex((existingFriend) => existingFriend.id === friend.id);
-                const newFriend = new MessengerFriend();
-                newFriend.populate(friend);
+        const processUpdate = (friend: FriendParser) => {
+            const index = newValue.findIndex((existingFriend) => existingFriend.id === friend.id);
+            const newFriend = new MessengerFriend();
+            newFriend.populate(friend);
 
-                if (index === -1) {
-                    newValue.unshift(newFriend);
-                } else {
-                    newValue[index] = newFriend;
-                }
-            };
-
-            for (const friend of parser.addedFriends) processUpdate(friend);
-
-            for (const friend of parser.updatedFriends) processUpdate(friend);
-
-            for (const removedFriendId of parser.removedFriendIds) {
-                const index = newValue.findIndex((existingFriend) => existingFriend.id === removedFriendId);
-
-                if (index > -1) newValue.splice(index, 1);
+            if (index === -1) {
+                newValue.unshift(newFriend);
+            } else {
+                newValue[index] = newFriend;
             }
+        };
 
-            friendsRef.current = newValue;
+        for (const friend of parser.addedFriends) processUpdate(friend);
 
-            return newValue;
-        });
+        for (const friend of parser.updatedFriends) processUpdate(friend);
+
+        for (const removedFriendId of parser.removedFriendIds) {
+            const index = newValue.findIndex((existingFriend) => existingFriend.id === removedFriendId);
+
+            if (index > -1) newValue.splice(index, 1);
+        }
+
+        commitFriends(newValue);
 
         for (const friend of onlineNotifications) {
             const text = localizeWithFallback('notifications.friend_online', `${friend.name} is online`, ['name'], [friend.name]);

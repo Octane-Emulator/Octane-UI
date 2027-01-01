@@ -25,6 +25,10 @@ const SUB_MAX_LEVEL = 7;
 const DEFAULT_STEP_SIZE = 100;
 // Official defaults for a new box: 50 levels, 20 % growth, every sub-variable.
 const DEFAULT_MAX_LEVEL = 50;
+/** The server works out no more levels than these, whatever the box says. */
+const MOST_LEVELS = 10_000;
+/** The preview lists no more; the rest would only slow the editor down. */
+const MOST_PREVIEWED = 1_000;
 const DEFAULT_FIRST_LEVEL_XP = 100;
 const DEFAULT_INCREASE_FACTOR = 20;
 const DEFAULT_INTERPOLATION_TEXT = '';
@@ -149,7 +153,7 @@ const parseManualAnchors = (value: string) => {
         const level = parseInt(rawLevel, 10);
         const xp = parseInt(rawXp, 10);
 
-        if (!Number.isFinite(level) || !Number.isFinite(xp) || level <= 0) continue;
+        if (!Number.isFinite(level) || !Number.isFinite(xp) || level <= 0 || level > MOST_LEVELS) continue;
 
         anchors.set(level, Math.max(0, xp));
     }
@@ -269,7 +273,10 @@ export const WiredExtraVariableLevelUpSystemView: FC = () => {
     }, [trigger]);
 
     const normalizedStepSize = useMemo(() => normalizeNonNegativeInt(parseIntInput(stepSizeInput, DEFAULT_STEP_SIZE), DEFAULT_STEP_SIZE), [stepSizeInput]);
-    const normalizedMaxLevel = useMemo(() => normalizePositiveInt(parseIntInput(maxLevelInput, DEFAULT_MAX_LEVEL), DEFAULT_MAX_LEVEL), [maxLevelInput]);
+    const normalizedMaxLevel = useMemo(
+        () => Math.min(MOST_LEVELS, normalizePositiveInt(parseIntInput(maxLevelInput, DEFAULT_MAX_LEVEL), DEFAULT_MAX_LEVEL)),
+        [maxLevelInput]
+    );
     const normalizedFirstLevelXp = useMemo(
         () => normalizeNonNegativeInt(parseIntInput(firstLevelXpInput, DEFAULT_FIRST_LEVEL_XP), DEFAULT_FIRST_LEVEL_XP),
         [firstLevelXpInput]
@@ -347,7 +354,7 @@ export const WiredExtraVariableLevelUpSystemView: FC = () => {
                                 <div className={`octane-wired__levelup-mode-block ${mode === MODE_LINEAR ? 'is-active' : 'is-inactive'}`}>
                                     <label className="octane-wired__levelup-mode-label">
                                         <Radio checked={mode === MODE_LINEAR} name="wiredVariableLevelUpMode" onCheckedChange={() => setMode(MODE_LINEAR)} />
-                                        <Text>{localizeOrFallback('wiredfurni.params.levelup.mode.1', 'Lineare')}</Text>
+                                        <Text>{localizeOrFallback('wiredfurni.params.levelup.mode.1', 'Linear')}</Text>
                                     </label>
                                     <div className="octane-wired__levelup-fields">
                                         <div className="octane-wired__levelup-field-row">
@@ -380,7 +387,7 @@ export const WiredExtraVariableLevelUpSystemView: FC = () => {
                                             name="wiredVariableLevelUpMode"
                                             onCheckedChange={() => setMode(MODE_EXPONENTIAL)}
                                         />
-                                        <Text>{localizeOrFallback('wiredfurni.params.levelup.mode.2', 'Esponenziale')}</Text>
+                                        <Text>{localizeOrFallback('wiredfurni.params.levelup.mode.2', 'Exponential')}</Text>
                                     </label>
                                     <div className="octane-wired__levelup-fields">
                                         <div className="octane-wired__levelup-field-row">
@@ -451,7 +458,7 @@ export const WiredExtraVariableLevelUpSystemView: FC = () => {
 
                         {isPreviewSectionOpen && (
                             <div className="octane-wired__levelup-preview">
-                                {previewEntries.map((entry) => (
+                                {previewEntries.slice(0, MOST_PREVIEWED).map((entry) => (
                                     <div key={entry.level} className="octane-wired__levelup-preview-entry">
                                         {localizeOrFallback(
                                             'wiredfurni.params.levelup.preview.entry',
@@ -466,6 +473,7 @@ export const WiredExtraVariableLevelUpSystemView: FC = () => {
                                         )}
                                     </div>
                                 ))}
+                                {previewEntries.length > MOST_PREVIEWED && <div className="octane-wired__levelup-preview-entry">…</div>}
                             </div>
                         )}
                     </div>

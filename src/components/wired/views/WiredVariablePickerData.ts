@@ -267,6 +267,12 @@ const INTERNAL_VARIABLES: Record<'user' | 'furni' | 'global' | 'context', IInter
         createInternalMeta('@chat_type', false, true),
         createInternalMeta('@chat_style', false, true),
         createInternalMeta('@event.link.source_room_id', false, true),
+        createInternalMeta('@event.variable_update.box_id', false, true),
+        createInternalMeta('@event.variable_update.change_type', false, true),
+        createInternalMeta('@event.variable_update.old_value', false, true),
+        createInternalMeta('@event.variable_update.new_value', false, true),
+        createInternalMeta('@event.variable_update.difference', false, true),
+        createInternalMeta('@event.variable_update.change_origin', false, true),
         createInternalMeta('@event.transaction_failed.reason', false, true),
         createInternalMeta('@event.habbicon', false, true),
         createInternalMeta('@event.transaction_complete.multiplier', false, true),
@@ -391,7 +397,8 @@ export const createFallbackVariableEntry = (target: WiredVariablePickerTarget, t
             displayLabel: `#${itemId}`,
             searchableText: `#${itemId}`,
             selectable: true,
-            hasValue: false,
+            // Its definition is not there (yet), so what was saved about its value stays.
+            hasValue: true,
             kind: 'custom',
             variableType: WIRED_VARIABLE_TYPE_USER,
             target
