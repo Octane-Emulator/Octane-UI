@@ -8,8 +8,9 @@ import {
     RoomObjectVariable,
     StringDataType
 } from '@octane/renderer';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LocalizeBadgeDescription, LocalizeBadgeName, LocalizeText, SendMessageComposer } from '../../../../api';
+import { ensureCustomBadgeText, isCustomBadgeCode } from '../../../../api/badges/CustomBadgeApi';
 import { useMessageEvent, useOctaneEvent } from '../../../events';
 import { useNotificationActions } from '../../../notification';
 import { useFurniRemovedEvent } from '../../engine';
@@ -26,6 +27,24 @@ const useFurnitureBadgeDisplayWidgetState = () => {
     const [isResolution, setIsResolution] = useState(false);
     const [rarity, setRarity] = useState<{ tier: number; ownerCount: number } | null>(null);
     const { simpleAlert = null } = useNotificationActions();
+
+    // What a badge somebody drew is called may still have to be loaded.
+    useEffect(() => {
+        if (!isCustomBadgeCode(badgeCode)) return;
+
+        let cancelled = false;
+
+        void ensureCustomBadgeText(badgeCode).then(() => {
+            if (cancelled) return;
+
+            setBadgeName(LocalizeBadgeName(badgeCode));
+            setBadgeDesc(LocalizeBadgeDescription(badgeCode));
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [badgeCode]);
 
     const onClose = () => {
         setObjectId(-1);

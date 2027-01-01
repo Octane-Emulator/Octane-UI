@@ -73,6 +73,50 @@ const stubImage = () =>
         }
     );
 
+describe('badge that changes', () => {
+    it('shows nothing without a badge, and not the one of the group before it', async () => {
+        rendererMocks.groupBadgeUrl = 'data:image/png;base64,first';
+        stubImage();
+
+        try {
+            const { container, rerender } = render(<LayoutBadgeImageView isGroup badgeCode="b0503X" />);
+            const badge = container.firstElementChild as HTMLElement;
+            await waitFor(() => expect(badge.style.backgroundImage).toContain('base64,first'));
+
+            rendererMocks.groupBadgeUrl = null;
+            rendererMocks.generateImage.mockReturnValue(new Promise(() => undefined));
+            rerender(<LayoutBadgeImageView isGroup badgeCode="b0604X" />);
+            expect(badge.style.backgroundImage).not.toContain('base64,first');
+
+            rerender(<LayoutBadgeImageView badgeCode={null} />);
+            expect(badge.style.backgroundImage).toBe('');
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('is drawn again when the hotel has other parts', async () => {
+        rendererMocks.groupBadgeUrl = 'data:image/png;base64,old';
+        stubImage();
+
+        try {
+            const { container } = render(<LayoutBadgeImageView isGroup badgeCode="b0503X" />);
+            const badge = container.firstElementChild as HTMLElement;
+            const ready = () =>
+                act(async () => {
+                    for (const listener of rendererMocks.listeners) await listener({ badgeId: 'b0503X', image: {} });
+                });
+
+            await ready();
+            rendererMocks.groupBadgeUrl = 'data:image/png;base64,new';
+            await ready();
+            await waitFor(() => expect(badge.style.backgroundImage).toContain('base64,new'));
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+});
+
 describe('group badge image', () => {
     it('keeps the real badge when the loading icon read back finishes after it', async () => {
         let finishPlaceholder: (image: unknown) => void = () => undefined;

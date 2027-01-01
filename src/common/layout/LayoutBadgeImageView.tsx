@@ -9,6 +9,7 @@ import {
     LocalizeBadgeName,
     LocalizeText
 } from '../../api';
+import { ensureCustomBadgeText, isCustomBadgeCode } from '../../api/badges/CustomBadgeApi';
 import { getBadgeRarityFromPacket, getBadgeRarityGlowColor, getBadgeRarityTier, isBadgeRarityStandaloneTier } from '../../api/badges/badgeRarity';
 import { Base, type BaseProps } from '../Base';
 import { BadgeDetailsTooltip } from './BadgeDetailsTooltip';
@@ -58,7 +59,10 @@ export const LayoutBadgeImageView: FC<LayoutBadgeImageViewProps> = (props) => {
         children = null,
         ...rest
     } = props;
-    const [imageElement, setImageElement] = useState<HTMLImageElement>(null);
+    const [loadedImage, setLoadedImage] = useState<{ code: string; element: HTMLImageElement }>(null);
+    // No badge (any more) has no image, and a group never shows the badge of the one before it. A badge being edited keeps
+    // its last drawing until the next is ready, so it does not blink at every step.
+    const imageElement = loadedImage && badgeCode && (!isGroup || isPreview || loadedImage.code === badgeCode) ? loadedImage.element : null;
     const [badgeRarityStat, setBadgeRarityStat] = useState<BadgeLeaderboardStat>(null);
     // The badges packet (1087) carries the official tier per worn slot; it
     // wins over the leaderboard classification when the server sent it.
@@ -122,7 +126,7 @@ export const LayoutBadgeImageView: FC<LayoutBadgeImageViewProps> = (props) => {
 
         const showImage = (element: HTMLImageElement, request: number) => {
             const apply = () => {
-                if (!cancelled && request === latestRequest) setImageElement(element);
+                if (!cancelled && request === latestRequest) setLoadedImage({ code: badgeCode, element });
             };
 
             if (element.complete && element.naturalWidth) apply();
@@ -155,20 +159,29 @@ export const LayoutBadgeImageView: FC<LayoutBadgeImageViewProps> = (props) => {
             if (element) showImage(element, request);
         };
 
+        const showBadge = () => {
+            const badgeUrl = GetConfigurationValue<string>('badge.asset.url').replace('%badgename%', badgeCode.toString());
+            const img = new Image();
+
+            img.onload = () => {
+                if (!cancelled) setLoadedImage({ code: badgeCode, element: img });
+            };
+            img.src = badgeUrl;
+        };
+
         const onBadgeImageReadyEvent = async (event: BadgeImageReadyEvent) => {
             if (event.badgeId !== badgeCode) return;
 
+            didSetBadge = true;
+
+            // A group badge is drawn again when the hotel has other parts, so this keeps listening.
             if (isGroup) {
                 await showGroupBadge(event.image);
-            } else {
-                const badgeUrl = GetConfigurationValue<string>('badge.asset.url').replace('%badgename%', badgeCode.toString());
-                const img = new Image();
 
-                img.onload = () => setImageElement(img);
-                img.src = badgeUrl;
+                return;
             }
 
-            didSetBadge = true;
+            showBadge();
 
             GetEventDispatcher().removeEventListener(BadgeImageReadyEvent.IMAGE_READY, onBadgeImageReadyEvent);
         };
@@ -181,11 +194,7 @@ export const LayoutBadgeImageView: FC<LayoutBadgeImageViewProps> = (props) => {
             if (isGroup) {
                 void showGroupBadge(texture);
             } else {
-                const badgeUrl = GetConfigurationValue<string>('badge.asset.url').replace('%badgename%', badgeCode.toString());
-                const img = new Image();
-
-                img.onload = () => setImageElement(img);
-                img.src = badgeUrl;
+                showBadge();
             }
         }
 
@@ -244,6 +253,23 @@ export const LayoutBadgeImageView: FC<LayoutBadgeImageViewProps> = (props) => {
     const stopBreathing = () => setGlowBreathing(false);
 
     const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+    const [, setTextsLoaded] = useState(0);
+
+    // What a badge somebody drew is called may still have to be loaded; the bubble is drawn again once it is there.
+    useEffect(() => {
+        if (!isTooltipVisible || isGroup || !isCustomBadgeCode(badgeCode)) return;
+
+        let cancelled = false;
+
+        void ensureCustomBadgeText(badgeCode).then(() => {
+            if (!cancelled) setTextsLoaded((loaded) => loaded + 1);
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [badgeCode, isGroup, isTooltipVisible]);
+
     const glowAnimation: CSSProperties = glowBreathing
         ? { animationDuration: `${BADGE_GLOW_DURATION_MS * 2}ms`, animationIterationCount: 'infinite', animationDirection: 'alternate' }
         : { animationDuration: `${BADGE_GLOW_DURATION_MS}ms` };

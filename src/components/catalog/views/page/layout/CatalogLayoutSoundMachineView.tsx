@@ -11,6 +11,10 @@ import { CatalogPurchaseSelectionPrompt } from '../widgets/CatalogPurchaseSelect
 import { CatalogPurchaseWidgetView } from '../widgets/CatalogPurchaseWidgetView';
 import type { CatalogLayoutProps } from './CatalogLayout.types';
 
+/** A preview starts this many seconds into the song, and ends at `PREVIEW_END`. */
+const PREVIEW_START = 15;
+const PREVIEW_END = 40;
+
 export const CatalogLayoutSoundMachineView: FC<CatalogLayoutProps> = () => {
     const [songId, setSongId] = useState(-1);
     const [officialSongId, setOfficialSongId] = useState('');
@@ -40,7 +44,10 @@ export const CatalogLayoutSoundMachineView: FC<CatalogLayoutProps> = () => {
 
         if (!controller) return;
 
-        controller.playSong(previewSongId, MusicPriorities.PRIORITY_PURCHASE_PREVIEW, 15, 40, 0, 2);
+        // A short song has nothing left to hear there: it plays from its start.
+        const start = songLength > PREVIEW_START + 5 ? PREVIEW_START : 0;
+
+        controller.playSong(previewSongId, MusicPriorities.PRIORITY_PURCHASE_PREVIEW, start, PREVIEW_END, 0, 2);
     };
 
     useMessageEvent<OfficialSongIdMessageEvent>(OfficialSongIdMessageEvent, (event) => {
