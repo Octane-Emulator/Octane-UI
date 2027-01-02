@@ -1381,6 +1381,16 @@
     // memenu
     // ------------------------------------------------------------------------
     "memenu.settings.chat.prefer.old.chat": "Préférer l'ancien chat",
+    "memenu.settings.graphics.active.canvas": "Canvas 2D est utilisé.",
+    "memenu.settings.graphics.apply": "Appliquer et recharger",
+    "memenu.settings.graphics.fallback": "WebGPU est indisponible. WebGL est utilisé.",
+    "memenu.settings.graphics.fallback.webgpu": "WebGL est indisponible. WebGPU est utilisé.",
+    "memenu.settings.graphics.reload": "Le rechargement te reconnectera à l'hôtel.",
+    "memenu.settings.graphics.renderer": "Moteur graphique",
+    "memenu.settings.graphics.webgpu.experimental": "WebGPU (expérimental)",
+    "memenu.settings.licenses.error": "Les licences n'ont pas pu être chargées.",
+    "memenu.settings.licenses.loading": "Chargement des licences...",
+    "memenu.settings.licenses.select": "Choisis une bibliothèque",
     "memenu.settings.other.avatar.clickthrough": "Cliquer à travers les avatars",
     "memenu.settings.other.catalog.grid.density": "Taille des articles de la boutique",
     "memenu.settings.other.catalog.show.prices": "Afficher les prix sur les articles de la boutique",
@@ -1393,6 +1403,7 @@
     "memenu.settings.other.friend.online.notification.2": "Personne",
     "memenu.settings.other.ignore.room.invites": "Ignorer les invitations dans un appart",
     "memenu.settings.other.keyboard.movement": "Se déplacer avec les flèches",
+    "memenu.settings.other.licenses": "Licences tierces",
     "memenu.settings.other.place.multiple.objects": "Placer plusieurs objets de la boutique",
     "memenu.settings.other.room.wheel.zoom": "Zoomer dans l'appart avec la molette",
     "memenu.settings.other.skip.purchase.confirmation": "Ignorer la confirmation d'achat de la boutique",
@@ -1474,7 +1485,14 @@
     "namechange.paid.error.credits": "Tu n'as pas assez de crédits pour un changement de nom.",
     "namechange.paid.error.disabled": "Les changements de nom ne peuvent pas être achetés pour le moment.",
     "namechange.paid.error.failed": "Le changement de nom n'a pas pu être acheté. Tes crédits n'ont pas été débités.",
+    "namechange.paid.error.reserved": "Libère un de tes noms réservés avant de changer de nom.",
     "namechange.paid.title": "Changer de nom",
+    "namechange.reserved.confirm": "Libérer %name% ? Un autre Habbo pourra alors le prendre.",
+    "namechange.reserved.info": "Ton ancien nom te reste réservé. Si tu le libères, un autre Habbo pourra l'utiliser.",
+    "namechange.reserved.link": "Noms réservés (%count% / %max%)",
+    "namechange.reserved.none": "Tu n'as aucun nom réservé.",
+    "namechange.reserved.release": "Libérer le nom",
+    "namechange.reserved.title": "Noms réservés",
 
     // ------------------------------------------------------------------------
     // navigator
@@ -3353,6 +3371,7 @@
     // ------------------------------------------------------------------------
     "recycler.broken": "Le recycleur est hors service pour le moment.",
     "recycler.info.failed": "Le recyclage a échoué. Tes mobis sont toujours dans le recycleur.",
+    "recycler.pat_frank": "Caresser Frank",
 
     // ------------------------------------------------------------------------
     // respect
@@ -4224,6 +4243,7 @@
     "wiredfurni.params.variables.trigger_origin.0": "Une boîte Wired de cet appart",
     "wiredfurni.params.variables.trigger_origin.1": "L'API web",
     "wiredfurni.params.variables.trigger_origin.2": "Les outils de créateur",
+    "wiredfurni.params.walk_on.each_step": "À chaque pas, même d'une case à l'autre du même mobi",
     "wiredfurni.params.web_api.allow_write": "Autoriser l'écriture avec la clé d'écriture",
     "wiredfurni.params.web_api.copy": "Copier",
     "wiredfurni.params.web_api.link": "Documentation de l'API",

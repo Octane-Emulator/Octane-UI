@@ -1381,6 +1381,16 @@
     // memenu
     // ------------------------------------------------------------------------
     "memenu.settings.chat.prefer.old.chat": "Liever de oude chat",
+    "memenu.settings.graphics.active.canvas": "Canvas 2D wordt gebruikt.",
+    "memenu.settings.graphics.apply": "Toepassen en herladen",
+    "memenu.settings.graphics.fallback": "WebGPU is niet beschikbaar. WebGL wordt gebruikt.",
+    "memenu.settings.graphics.fallback.webgpu": "WebGL is niet beschikbaar. WebGPU wordt gebruikt.",
+    "memenu.settings.graphics.reload": "Bij het herladen maak je opnieuw verbinding met het hotel.",
+    "memenu.settings.graphics.renderer": "Grafische weergave",
+    "memenu.settings.graphics.webgpu.experimental": "WebGPU (experimenteel)",
+    "memenu.settings.licenses.error": "De licenties konden niet worden geladen.",
+    "memenu.settings.licenses.loading": "Licenties laden...",
+    "memenu.settings.licenses.select": "Kies een bibliotheek",
     "memenu.settings.other.avatar.clickthrough": "Door avatars heen klikken",
     "memenu.settings.other.catalog.grid.density": "Grootte van winkelartikelen",
     "memenu.settings.other.catalog.show.prices": "Prijzen tonen bij winkelartikelen",
@@ -1393,6 +1403,7 @@
     "memenu.settings.other.friend.online.notification.2": "Niemand",
     "memenu.settings.other.ignore.room.invites": "Kameruitnodigingen negeren",
     "memenu.settings.other.keyboard.movement": "Bewegen met de pijltjestoetsen",
+    "memenu.settings.other.licenses": "Licenties van derden",
     "memenu.settings.other.place.multiple.objects": "Meerdere catalogusitems plaatsen",
     "memenu.settings.other.room.wheel.zoom": "Inzoomen op de kamer met het muiswiel",
     "memenu.settings.other.skip.purchase.confirmation": "Aankoopbevestiging catalogus overslaan",
@@ -1474,7 +1485,14 @@
     "namechange.paid.error.credits": "Je hebt niet genoeg credits voor een naamswijziging.",
     "namechange.paid.error.disabled": "Naamswijzigingen kunnen nu niet worden gekocht.",
     "namechange.paid.error.failed": "De naamswijziging kon niet worden gekocht. Je credits zijn niet afgeschreven.",
+    "namechange.paid.error.reserved": "Geef eerst een van je gereserveerde namen vrij voordat je je naam wijzigt.",
     "namechange.paid.title": "Naam wijzigen",
+    "namechange.reserved.confirm": "%name% vrijgeven? Een andere Habbo kan de naam dan nemen.",
+    "namechange.reserved.info": "Je oude naam blijft voor jou gereserveerd. Geef je hem vrij, dan kan een andere Habbo hem gebruiken.",
+    "namechange.reserved.link": "Gereserveerde namen (%count% / %max%)",
+    "namechange.reserved.none": "Je hebt geen gereserveerde namen.",
+    "namechange.reserved.release": "Naam vrijgeven",
+    "namechange.reserved.title": "Gereserveerde namen",
 
     // ------------------------------------------------------------------------
     // navigator
@@ -3353,6 +3371,7 @@
     // ------------------------------------------------------------------------
     "recycler.broken": "De recycler is nu buiten gebruik.",
     "recycler.info.failed": "Recyclen mislukt. Je meubels zitten nog in de recycler.",
+    "recycler.pat_frank": "Aai Frank",
 
     // ------------------------------------------------------------------------
     // respect
@@ -4224,6 +4243,7 @@
     "wiredfurni.params.variables.trigger_origin.0": "Een Wired-box in deze kamer",
     "wiredfurni.params.variables.trigger_origin.1": "De Web API",
     "wiredfurni.params.variables.trigger_origin.2": "De creator tools",
+    "wiredfurni.params.walk_on.each_step": "Bij elke stap, ook van de ene tegel van de meubi naar de volgende",
     "wiredfurni.params.web_api.allow_write": "Schrijven toestaan met de schrijfsleutel",
     "wiredfurni.params.web_api.copy": "Kopiëren",
     "wiredfurni.params.web_api.link": "API-documentatie",

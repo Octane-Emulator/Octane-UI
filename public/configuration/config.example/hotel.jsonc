@@ -191,6 +191,18 @@
     // Folder with the day and night pictures (stretch/, hours/, common/, hotelview-orange.png): upload the repository's gamedata/hotelview folder there.
     "hotelview.daynight.assets.url": "${asset.url}/hotelview",
 
+    // Room with the New Year's picnic: around midnight in 38 cities, from Kiritimati to Baker Island, it shows a minute of fireworks with the faces of the players, and everyone in the hotel gets a reminder five minutes ahead. Goes by the clock of the player's device. 0: no show. Staff can play it in any room, and room owners in their own, with :picnicshow; everyone in the room sees it. That needs an Octane emulator that knows the show.
+    "picnic.show.room.id": 0,
+
+    // City that takes the place of Paris in the New Year's picnic: Berlin, Madrid, Rome or Amsterdam; empty: Paris.
+    "picnic.show.home.city": "",
+
+    // Page the chat command :news opens; empty: the line is said in the room.
+    "chat.command.news.url": "${url.prefix}/community/articles",
+
+    // Page the chat command :mail opens; empty: the line is said in the room.
+    "chat.command.mail.url": "",
+
     // Room each part of the day and night hotel opens when clicked (room id); 0: that part is not clickable.
     "hotelview.daynight.rooms": {
         "rooftop": 0,
@@ -314,6 +326,9 @@
 
     // Dimmer offers "keep furniture lights unchanged": the dimmer then colours the room but leaves glowing furni alone (needs the server's keep-lights support).
     "widget.dimmer.keep_lights.enabled": false,
+
+    // Seconds of rent left at which a rented furni in the inventory gets the red clock instead of the green one (172800 is two days).
+    "purchase.rent.warning_duration_seconds": 172800,
 
     // Offers "Rename" in the menu of the player's own pets (needs the server's pet rename support).
     "pets.rename.enabled": false,

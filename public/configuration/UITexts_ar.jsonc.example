@@ -1381,6 +1381,16 @@
     // memenu
     // ------------------------------------------------------------------------
     "memenu.settings.chat.prefer.old.chat": "تفضيل الدردشة القديمة",
+    "memenu.settings.graphics.active.canvas": "يُستخدم Canvas 2D.",
+    "memenu.settings.graphics.apply": "تطبيق وإعادة التحميل",
+    "memenu.settings.graphics.fallback": "WebGPU غير متاح. يُستخدم WebGL.",
+    "memenu.settings.graphics.fallback.webgpu": "WebGL غير متاح. يُستخدم WebGPU.",
+    "memenu.settings.graphics.reload": "ستؤدي إعادة التحميل إلى إعادة اتصالك بالفندق.",
+    "memenu.settings.graphics.renderer": "عارض الرسوميات",
+    "memenu.settings.graphics.webgpu.experimental": "WebGPU (تجريبي)",
+    "memenu.settings.licenses.error": "تعذر تحميل التراخيص.",
+    "memenu.settings.licenses.loading": "جارٍ تحميل التراخيص...",
+    "memenu.settings.licenses.select": "اختر مكتبة",
     "memenu.settings.other.avatar.clickthrough": "النقر عبر الشخصيات",
     "memenu.settings.other.catalog.grid.density": "حجم عناصر المتجر",
     "memenu.settings.other.catalog.show.prices": "إظهار الأسعار على عناصر المتجر",
@@ -1393,6 +1403,7 @@
     "memenu.settings.other.friend.online.notification.2": "لا أحد",
     "memenu.settings.other.ignore.room.invites": "تجاهل دعوات الغرف",
     "memenu.settings.other.keyboard.movement": "التحرك بمفاتيح الأسهم",
+    "memenu.settings.other.licenses": "تراخيص الجهات الخارجية",
     "memenu.settings.other.place.multiple.objects": "وضع عناصر متعددة من الكتالوج",
     "memenu.settings.other.room.wheel.zoom": "تكبير الغرفة بعجلة الفأرة",
     "memenu.settings.other.skip.purchase.confirmation": "تخطّي تأكيد الشراء من الكتالوج",
@@ -1474,7 +1485,14 @@
     "namechange.paid.error.credits": "ليس لديك رصيد كافٍ لتغيير الاسم.",
     "namechange.paid.error.disabled": "لا يمكن شراء تغيير الاسم في الوقت الحالي.",
     "namechange.paid.error.failed": "تعذر شراء تغيير الاسم. لم يتم خصم رصيدك.",
+    "namechange.paid.error.reserved": "حرّر أحد أسمائك المحجوزة قبل تغيير اسمك.",
     "namechange.paid.title": "تغيير الاسم",
+    "namechange.reserved.confirm": "تحرير %name%؟ يمكن لهابو آخر أخذه بعد ذلك.",
+    "namechange.reserved.info": "يبقى اسمك القديم محجوزًا لك. إذا حرّرته يمكن لهابو آخر استخدامه.",
+    "namechange.reserved.link": "الأسماء المحجوزة (%count% / %max%)",
+    "namechange.reserved.none": "ليس لديك أسماء محجوزة.",
+    "namechange.reserved.release": "تحرير الاسم",
+    "namechange.reserved.title": "الأسماء المحجوزة",
 
     // ------------------------------------------------------------------------
     // navigator
@@ -3353,6 +3371,7 @@
     // ------------------------------------------------------------------------
     "recycler.broken": "جهاز إعادة التدوير معطّل في الوقت الحالي.",
     "recycler.info.failed": "فشل إعادة التدوير. لا يزال أثاثك في جهاز إعادة التدوير.",
+    "recycler.pat_frank": "ربّت على فرانك",
 
     // ------------------------------------------------------------------------
     // respect
@@ -4224,6 +4243,7 @@
     "wiredfurni.params.variables.trigger_origin.0": "صندوق Wired في هذه الغرفة",
     "wiredfurni.params.variables.trigger_origin.1": "Web API",
     "wiredfurni.params.variables.trigger_origin.2": "أدوات المنشئ",
+    "wiredfurni.params.walk_on.each_step": "عند كل خطوة، حتى من مربع إلى آخر على نفس قطعة الأثاث",
     "wiredfurni.params.web_api.allow_write": "السماح بالكتابة باستخدام مفتاح الكتابة",
     "wiredfurni.params.web_api.copy": "نسخ",
     "wiredfurni.params.web_api.link": "توثيق API",

@@ -1381,6 +1381,16 @@
     // memenu
     // ------------------------------------------------------------------------
     "memenu.settings.chat.prefer.old.chat": "Eski sohbeti tercih et",
+    "memenu.settings.graphics.active.canvas": "Canvas 2D kullanılıyor.",
+    "memenu.settings.graphics.apply": "Uygula ve yeniden yükle",
+    "memenu.settings.graphics.fallback": "WebGPU kullanılamıyor. WebGL kullanılıyor.",
+    "memenu.settings.graphics.fallback.webgpu": "WebGL kullanılamıyor. WebGPU kullanılıyor.",
+    "memenu.settings.graphics.reload": "Yeniden yükleme seni otele tekrar bağlar.",
+    "memenu.settings.graphics.renderer": "Grafik işleyici",
+    "memenu.settings.graphics.webgpu.experimental": "WebGPU (deneysel)",
+    "memenu.settings.licenses.error": "Lisanslar yüklenemedi.",
+    "memenu.settings.licenses.loading": "Lisanslar yükleniyor...",
+    "memenu.settings.licenses.select": "Bir kitaplık seç",
     "memenu.settings.other.avatar.clickthrough": "Avatarların içinden tıkla",
     "memenu.settings.other.catalog.grid.density": "Katalog öğe boyutu",
     "memenu.settings.other.catalog.show.prices": "Katalog öğelerinde fiyatları göster",
@@ -1393,6 +1403,7 @@
     "memenu.settings.other.friend.online.notification.2": "Hiç kimse",
     "memenu.settings.other.ignore.room.invites": "Oda davetlerini yok say",
     "memenu.settings.other.keyboard.movement": "Ok tuşlarıyla hareket et",
+    "memenu.settings.other.licenses": "Üçüncü taraf lisansları",
     "memenu.settings.other.place.multiple.objects": "Birden fazla katalog ürünü yerleştir",
     "memenu.settings.other.room.wheel.zoom": "Odayı fare tekerleğiyle yakınlaştır",
     "memenu.settings.other.skip.purchase.confirmation": "Katalog satın alma onayını atla",
@@ -1474,7 +1485,14 @@
     "namechange.paid.error.credits": "Ad değişikliği için yeterli kredin yok.",
     "namechange.paid.error.disabled": "Şu anda ad değişikliği satın alınamıyor.",
     "namechange.paid.error.failed": "Ad değişikliği satın alınamadı. Kredilerin alınmadı.",
+    "namechange.paid.error.reserved": "Adını değiştirmeden önce ayrılmış adlarından birini serbest bırak.",
     "namechange.paid.title": "Adı değiştir",
+    "namechange.reserved.confirm": "%name% serbest bırakılsın mı? Başka bir Habbo bu adı alabilir.",
+    "namechange.reserved.info": "Eski adın senin için ayrılmış kalır. Serbest bırakırsan başka bir Habbo kullanabilir.",
+    "namechange.reserved.link": "Ayrılmış adlar (%count% / %max%)",
+    "namechange.reserved.none": "Ayrılmış adın yok.",
+    "namechange.reserved.release": "Adı serbest bırak",
+    "namechange.reserved.title": "Ayrılmış adlar",
 
     // ------------------------------------------------------------------------
     // navigator
@@ -3353,6 +3371,7 @@
     // ------------------------------------------------------------------------
     "recycler.broken": "Geri dönüşüm makinesi şu anda çalışmıyor.",
     "recycler.info.failed": "Geri dönüşüm başarısız oldu. Mobilerin hâlâ geri dönüştürücüde.",
+    "recycler.pat_frank": "Frank'i okşa",
 
     // ------------------------------------------------------------------------
     // respect
@@ -4224,6 +4243,7 @@
     "wiredfurni.params.variables.trigger_origin.0": "Bu odadaki bir wired kutusu",
     "wiredfurni.params.variables.trigger_origin.1": "Web API",
     "wiredfurni.params.variables.trigger_origin.2": "Oluşturucu araçları",
+    "wiredfurni.params.walk_on.each_step": "Her adımda, mobinin bir karesinden diğerine geçerken de",
     "wiredfurni.params.web_api.allow_write": "Yazma anahtarıyla yazmaya izin ver",
     "wiredfurni.params.web_api.copy": "Kopyala",
     "wiredfurni.params.web_api.link": "API belgeleri",
