@@ -3504,6 +3504,30 @@
     left: 15px;
 }
 
+/* badge_add_on: the small picture for what comes with an offer, in the corner of the item picture. */
+.octane-catalog-grid-add-on {
+    position: absolute;
+    top: 2px;
+    left: 8px;
+    z-index: 5;
+    width: 10px;
+    height: 10px;
+    background: url("../../assets/images/catalog/air/addon-badge.png") no-repeat;
+    image-rendering: var(--octane-pixel-art, pixelated);
+    pointer-events: none;
+}
+
+.octane-catalog-grid-add-on.is-ninja {
+    width: 11px;
+    height: 14px;
+    background-image: url("../../assets/images/catalog/air/addon-ninja.png");
+}
+
+.octane-catalog-grid-density-standard .layout-grid-item.uses-base-grid-template .octane-catalog-grid-add-on {
+    top: 0;
+    left: 0;
+}
+
 /* Bots (avatar offers): pin the HC badge to the tile's top-left corner —
    the default 23px offset suits furni tiles. */
 .octane-catalog-grid:not(.octane-catalog-grid-density-standard) .layout-grid-item:has(.avatar-image) .octane-catalog-grid-club-level {
@@ -6452,10 +6476,50 @@
     line-height: 14px;
 }
 
+.octane-catalog-air-recycler__bubble span {
+    display: block;
+    width: 107px;
+}
+
+.octane-catalog-air-recycler__bubble img {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
 .octane-catalog-air-recycler__frank {
     position: absolute;
     top: 99px;
     left: 235px;
+}
+
+.octane-catalog-air-recycler__pat {
+    position: absolute;
+    top: 11px;
+    left: 235px;
+    width: 115px;
+    height: 30px;
+}
+
+.octane-catalog-air-recycler__emotion {
+    position: absolute;
+    top: 210px;
+    pointer-events: none;
+    animation:
+        octane-frank-appear 0.8s linear both,
+        octane-frank-rise var(--octane-frank-rise, 4s) linear both;
+}
+
+@keyframes octane-frank-appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes octane-frank-rise {
+    to {
+        transform: translateY(-260px);
+    }
 }
 
 .octane-catalog-air-recycler__chooser {

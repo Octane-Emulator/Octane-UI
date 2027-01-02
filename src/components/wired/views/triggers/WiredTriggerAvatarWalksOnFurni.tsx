@@ -1,5 +1,7 @@
 import { type FC, useEffect, useState } from 'react';
-import { WiredFurniType } from '../../../../api';
+import { LocalizeText, localizeWithFallback, WiredFurniType } from '../../../../api';
+import { Text } from '../../../../common';
+import { Checkbox } from '../../../../common/Checkbox';
 import { NativeTextTree } from '../../../../common/native-text/NativeTextTree';
 import { useWired } from '../../../../hooks';
 import { type WiredSourceOption, WiredSourcesSelector } from '../WiredSourcesSelector';
@@ -16,25 +18,35 @@ const normalizeFurniSource = (value: number) => (FURNI_SOURCE_OPTIONS.some((opti
 export const WiredTriggerAvatarWalksOnFurniView: FC = () => {
     const { trigger = null, setIntParams = null, setSourceTypes = null } = useWired('trigger', 'setIntParams', 'setSourceTypes');
     const [furniSource, setFurniSource] = useState(100);
+    const [eachStep, setEachStep] = useState(false);
 
-    // Official: no int params; the furni source goes in the official source slot.
+    // AIR: one int param, whether every step over the furni counts; the furni source goes in the official source slot.
     const save = () => {
-        setIntParams([]);
+        setIntParams([eachStep ? 1 : 0]);
         setSourceTypes({ furni: [furniSource], users: [] });
     };
 
     useEffect(() => {
         setFurniSource(normalizeFurniSource(trigger?.furniSourceTypes?.[0] ?? 100));
+        setEachStep(trigger?.intData?.[0] === 1);
     }, [trigger]);
 
     return (
         <NativeTextTree>
             <WiredTriggerBaseView
-                hasSpecialInput={false}
+                hasSpecialInput={true}
                 requiresFurni={WiredFurniType.STUFF_SELECTION_OPTION_BY_ID_BY_TYPE_OR_FROM_CONTEXT}
                 save={save}
                 footer={<WiredSourcesSelector showFurni={true} furniSource={furniSource} furniSources={FURNI_SOURCE_OPTIONS} onChangeFurni={setFurniSource} />}
-            />
+            >
+                <div className="flex flex-col gap-1">
+                    <Text bold>{LocalizeText('wiredfurni.params.select_options')}</Text>
+                    <label className="flex items-center gap-1">
+                        <Checkbox checked={eachStep} onCheckedChange={(nextChecked) => setEachStep(nextChecked)} />
+                        <Text>{localizeWithFallback('wiredfurni.params.walk_on.each_step', 'On each step, also from one tile of the furni to the next')}</Text>
+                    </label>
+                </div>
+            </WiredTriggerBaseView>
         </NativeTextTree>
     );
 };

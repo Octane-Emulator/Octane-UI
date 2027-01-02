@@ -1189,6 +1189,10 @@
     background-image: url("@/assets/images/navigator/air/doormode-invisible.png");
 }
 
+.octane-navigator-air__door--friends {
+    background-image: url("@/assets/images/navigator/air/doormode-friends.png");
+}
+
 .octane-navigator-air__group {
     display: block;
     width: 13px;
@@ -1321,6 +1325,18 @@
     font-size: 12px;
     font-weight: 700;
     text-decoration: underline;
+}
+
+.octane-navigator-air__room-group-icons {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+    margin-left: 4px;
+}
+
+.octane-navigator-air__room-group-icons img {
+    image-rendering: var(--octane-pixel-art, pixelated);
 }
 
 .octane-navigator-air__room-popover-details {

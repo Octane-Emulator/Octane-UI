@@ -1,5 +1,5 @@
 import { type FC, memo } from 'react';
-import { CatalogType, GetConfigurationValue, GetProductIconUrl, type IPurchasableOffer, Offer, ProductTypeEnum } from '../../../../../api';
+import { CatalogType, GetConfigurationValue, GetProductIconUrl, getOfferAddOn, type IPurchasableOffer, Offer, ProductTypeEnum } from '../../../../../api';
 import { LayoutAvatarImageView, LayoutChatStyleImageView, LayoutHabbiconImageView } from '../../../../../common';
 import { BaseButton } from '../../../../../common/BaseButton';
 import { NativeTextTree } from '../../../../../common/native-text/NativeTextTree';
@@ -33,6 +33,7 @@ const HandheldCatalogOfferTile: FC<HandheldCatalogOfferTileViewProps> = ({ offer
     if (offer.priceInCredits > 0) prices.push({ amount: offer.priceInCredits, type: -1 });
     if (offer.priceInActivityPoints > 0) prices.push({ amount: offer.priceInActivityPoints, type: offer.activityPointType });
 
+    const addOn = getOfferAddOn(offer);
     const isLimited = !!product.uniqueLimitedItemSeriesSize;
     const isSoldOut = isLimited && !limitedItemsLeft;
     const packSize = offer.pricingModel === Offer.PRICING_MODEL_MULTI ? product.productCount : 1;
@@ -67,6 +68,7 @@ const HandheldCatalogOfferTile: FC<HandheldCatalogOfferTileViewProps> = ({ offer
                     {product.productType === ProductTypeEnum.CHAT_STYLE && <LayoutChatStyleImageView styleId={product.extraParam} />}
                 </span>
                 {isLimited && <span className="octane-handheld-shop__tile-mark is-limited">LTD</span>}
+                {addOn && <span aria-hidden="true" className={`octane-catalog-grid-add-on is-${addOn}`} />}
                 {offer.clubLevel > 0 && (
                     <span aria-label="Habbo Club" className="octane-handheld-shop__tile-mark is-club" role="img">
                         <i aria-hidden="true" className="octane-icon icon-catalogue-hc_small" />

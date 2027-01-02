@@ -27,6 +27,7 @@ export * from './MarketplaceOffers';
 export * from './MarketplacePostOffer';
 export * from './MarketplaceSearchType';
 export * from './Offer';
+export * from './OfferAddOn';
 export * from './PageLocalization';
 export * from './PlacedObjectPurchaseData';
 export * from './Product';

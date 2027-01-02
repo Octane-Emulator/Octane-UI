@@ -1,6 +1,7 @@
 export * from './awaitMessageEvent';
 export * from './CreateLinkEvent';
 export * from './GetConfigurationValue';
+export * from './GraphicsRenderer';
 export * from './habboPages';
 export * from './OctaneAbout';
 export * from './OpenUrl';

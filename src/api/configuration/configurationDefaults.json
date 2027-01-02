@@ -144,6 +144,10 @@
     "hotelview.daynight.avatar.enabled": false,
     "hotelview.daynight.effects.enabled": true,
     "hotelview.daynight.assets.url": "${asset.url}/hotelview",
+    "picnic.show.room.id": 0,
+    "picnic.show.home.city": "",
+    "chat.command.news.url": "",
+    "chat.command.mail.url": "",
     "hotelview.daynight.rooms": {
         "rooftop": 0,
         "rooftopPool": 0,

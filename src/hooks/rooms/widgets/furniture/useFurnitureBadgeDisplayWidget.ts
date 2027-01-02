@@ -11,6 +11,7 @@ import {
 import { useEffect, useState } from 'react';
 import { LocalizeBadgeDescription, LocalizeBadgeName, LocalizeText, SendMessageComposer } from '../../../../api';
 import { ensureCustomBadgeText, isCustomBadgeCode } from '../../../../api/badges/CustomBadgeApi';
+import errorStateImage from '../../../../assets/images/help/error-state.png';
 import { useMessageEvent, useOctaneEvent } from '../../../events';
 import { useNotificationActions } from '../../../notification';
 import { useFurniRemovedEvent } from '../../engine';
@@ -108,7 +109,8 @@ const useFurnitureBadgeDisplayWidgetState = () => {
             null,
             null,
             null,
-            LocalizeText('resolution.failed.title')
+            LocalizeText('resolution.failed.title'),
+            errorStateImage
         );
 
         SendMessageComposer(new GetResolutionAchievementsMessageComposer(event.objectId, 0));

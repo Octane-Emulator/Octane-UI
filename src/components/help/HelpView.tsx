@@ -19,6 +19,7 @@ import { SanctionSatusView } from './views/SanctionStatusView';
 import { SelectReportedChatsView } from './views/SelectReportedChatsView';
 import { SelectReportedUserView } from './views/SelectReportedUserView';
 import { SelectTopicView } from './views/SelectTopicView';
+import { ThirdPartyLicensesView } from './views/ThirdPartyLicensesView';
 
 export const HelpView: FC = () => {
     const [isVisible, setIsVisible] = useState(false);
@@ -143,6 +144,7 @@ export const HelpView: FC = () => {
             <MyReportsStatusView />
             <NameChangeView />
             <HabboWayWindowsView />
+            <ThirdPartyLicensesView />
         </NativeTextTree>
     );
 };

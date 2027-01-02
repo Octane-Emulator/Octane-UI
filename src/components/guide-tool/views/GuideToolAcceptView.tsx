@@ -1,6 +1,7 @@
 import { GuideSessionGuideDecidesMessageComposer } from '@octane/renderer';
 import type { FC } from 'react';
 import { LocalizeText, SendMessageComposer } from '../../../api';
+import guideAcceptImage from '../../../assets/images/guide-tool/guide-accept.png';
 import { Button, Text } from '../../../common';
 import { NativeTextTree } from '../../../common/native-text/NativeTextTree';
 import { useIsHandheld } from '../../../hooks/handheld/useHandheldLayout';
@@ -39,14 +40,17 @@ export const GuideToolAcceptView: FC<GuideToolAcceptViewProps> = (props) => {
     return (
         <NativeTextTree>
             <div className="flex flex-col">
-                <div className="octane-card-panel flex flex-col gap-0 p-2">
-                    <Text bold className="octane-guide-tool__heading-2">
-                        {guideRequestTitle(requestType)}
-                    </Text>
-                    <Text variant="muted">{guideRequestTypeText(requestType)}</Text>
-                    <Text textBreak wrap>
-                        {helpRequestDescription}
-                    </Text>
+                <div className="octane-card-panel flex items-start gap-2 p-2">
+                    <img alt="" className="octane-guide-tool__picture" draggable={false} src={guideAcceptImage} />
+                    <div className="flex min-w-0 flex-col self-start">
+                        <Text bold className="octane-guide-tool__heading-2">
+                            {guideRequestTitle(requestType)}
+                        </Text>
+                        <Text variant="muted">{guideRequestTypeText(requestType)}</Text>
+                        <Text textBreak wrap>
+                            {helpRequestDescription}
+                        </Text>
+                    </div>
                 </div>
                 {countdown}
                 <div className="flex flex-col gap-1">

@@ -11,7 +11,7 @@ vi.mock('@octane/renderer', async () => {
     return {
         ...actual,
         GetSessionDataManager: () => ({ userId: 7 }),
-        RoomDataParser: { DOORBELL_STATE: 1, INVISIBLE_STATE: 3, OPEN_STATE: 0, PASSWORD_STATE: 2 }
+        RoomDataParser: { DOORBELL_STATE: 1, FRIENDS_ONLY_STATE: 7, INVISIBLE_STATE: 3, OPEN_STATE: 0, PASSWORD_STATE: 2 }
     };
 });
 
@@ -113,5 +113,18 @@ describe('AIR navigator room information hover', () => {
         fireEvent.mouseLeave(dialog);
         act(() => vi.advanceTimersByTime(300));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+});
+
+describe('door icon of a room row', () => {
+    it.each([
+        [1, 'doorbell'],
+        [2, 'password'],
+        [3, 'invisible'],
+        [7, 'friends']
+    ])('draws door mode %i as %s', (doorMode, icon) => {
+        const { container } = render(<NavigatorSearchResultItemView roomData={{ ...room, doorMode } as unknown as RoomDataParser} />);
+
+        expect(container.querySelector(`.octane-navigator-air__door--${icon}`)).not.toBeNull();
     });
 });

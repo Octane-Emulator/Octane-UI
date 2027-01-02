@@ -5,6 +5,7 @@ import { NotificationClubGiftBubbleView } from './NotificationClubGiftBubbleView
 import { NotificationDefaultBubbleView } from './NotificationDefaultBubbleView';
 import { NotificationFriendOnlineBubbleView } from './NotificationFriendOnlineBubbleView';
 import { NotificationMentionBubbleView } from './NotificationMentionBubbleView';
+import { NotificationPicnicBubbleView } from './NotificationPicnicBubbleView';
 import { NotificationSoundboardBubbleView } from './NotificationSoundboardBubbleView';
 
 export const GetBubbleLayout = (item: NotificationBubbleItem, onClose: () => void) => {
@@ -26,6 +27,8 @@ export const GetBubbleLayout = (item: NotificationBubbleItem, onClose: () => voi
             return <NotificationFriendOnlineBubbleView key={item.id} {...props} />;
         case NotificationBubbleType.SOUNDBOARD:
             return <NotificationSoundboardBubbleView key={item.id} {...props} />;
+        case NotificationBubbleType.PICNIC:
+            return <NotificationPicnicBubbleView key={item.id} {...props} />;
         case NotificationBubbleType.MENTION:
             return <NotificationMentionBubbleView key={item.id} item={item as MentionNotificationBubbleItem} onClose={onClose} />;
         default:

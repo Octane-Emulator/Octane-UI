@@ -21,7 +21,6 @@ import {
     localizeWithFallback,
     SendMessageComposer
 } from '../../../../../../api';
-import frankDontKnow from '../../../../../../assets/images/catalog/air/recycler/frank-dont-know.png';
 import recyclerIndicator from '../../../../../../assets/images/catalog/air/recycler/indicator.png';
 import recyclerMachine from '../../../../../../assets/images/catalog/air/recycler/machine.png';
 import recyclerPointerArrow from '../../../../../../assets/images/catalog/air/recycler/pointer-arrow.png';
@@ -42,6 +41,7 @@ import {
 import { useRecyclerEngineAnimation } from '../../../../../../hooks/catalog/useRecyclerEngineAnimation';
 import { useRecyclerSessionStore } from '../../../../../../state/recyclerSessionStore';
 import type { CatalogLayoutProps } from '../CatalogLayout.types';
+import { RecyclerClosedFrank } from './RecyclerClosedFrank';
 import {
     addRecyclerSlot,
     getRecyclerEligibleItemIds,
@@ -513,12 +513,7 @@ export const CatalogLayoutRecyclerView: FC<CatalogLayoutProps> = () => {
                             </div>
                         </>
                     ) : (
-                        <div className="octane-catalog-air-recycler__closed">
-                            <div className="octane-catalog-air-recycler__bubble" role="status">
-                                {localizeWithFallback('recycler.broken', statusText)}
-                            </div>
-                            <img alt="" draggable={false} className="octane-catalog-air-recycler__frank" src={frankDontKnow} />
-                        </div>
+                        <RecyclerClosedFrank statusText={statusText} />
                     )}
                 </div>
                 {chooserOpen && enabled && (

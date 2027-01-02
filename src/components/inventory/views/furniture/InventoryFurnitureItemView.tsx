@@ -1,6 +1,6 @@
 import { MouseEventType } from '@octane/renderer';
 import { type FC, type MouseEvent, useState } from 'react';
-import { attemptItemPlacement, type GroupItem, getWiredChestOverlayColor } from '../../../../api';
+import { attemptItemPlacement, type GroupItem, getRentState, getWiredChestOverlayColor } from '../../../../api';
 import { NativeTextTree } from '../../../../common/native-text/NativeTextTree';
 import { classNames, InfiniteGrid } from '../../../../layout';
 import { useRecyclerSessionStore } from '../../../../state/recyclerSessionStore';
@@ -46,6 +46,8 @@ export const InventoryFurnitureItemView: FC<{
     const rarityLevel = groupItem.stuffData.uniqueNumber > 0 ? -1 : (groupItem.stuffData.rarityLevel ?? -1);
     const chestColor = rarityLevel >= 0 ? null : getWiredChestOverlayColor(groupItem.category, groupItem.stuffData);
 
+    const rentState = getRentState(groupItem);
+
     return (
         <NativeTextTree>
             <InfiniteGrid.Item
@@ -61,6 +63,7 @@ export const InventoryFurnitureItemView: FC<{
                 onMouseUp={onMouseEvent}
             >
                 {showRecyclable && <div aria-hidden className="octane-inventory-thumb-recyclable" />}
+                {rentState && <div aria-hidden className={`octane-inventory-thumb-rent is-${rentState}`} />}
                 {chestColor && <div aria-hidden className={`octane-inventory-thumb-chest-background is-${chestColor}`} />}
                 {groupItem.stuffData.uniqueNumber <= 0 && (
                     <div className="octane-inventory-thumb-image">{groupItem.iconUrl && <img src={groupItem.iconUrl} alt="" draggable={false} />}</div>

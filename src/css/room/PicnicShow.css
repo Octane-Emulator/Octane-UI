@@ -1,0 +1,64 @@
+/* The heart button of the New Year's picnic (official picnic_heart: 39 x 29, 132 px above the bottom). */
+.octane-picnic-heart {
+    position: absolute;
+    bottom: 103px;
+    left: 50%;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 29px;
+    border: 1px solid #000000;
+    border-radius: 5px;
+    background: #2d2a27;
+    transform: translateX(-50%);
+    cursor: pointer;
+}
+
+.octane-picnic-heart:hover {
+    background: #48a4cd;
+}
+
+.octane-picnic-heart img {
+    image-rendering: var(--octane-pixel-art, pixelated);
+}
+
+@media (pointer: coarse) {
+    .octane-picnic-heart {
+        bottom: 140px;
+        width: 52px;
+        height: 44px;
+    }
+}
+
+/* The reminder before a show (official picnic notification): one line with the duck, the city and the time left. */
+.octane-swf-notification-bubble.octane-picnic-notification {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 190px;
+    min-height: 34px;
+    padding: 7px 8px !important;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.octane-picnic-notification__duck {
+    flex: none;
+    width: 20px;
+    height: 18px;
+}
+
+.octane-picnic-notification__time {
+    color: #ffdb71;
+    font-variant-numeric: tabular-nums;
+}
+
+.octane-picnic-notification__visit {
+    margin-left: auto;
+    color: #bae1f9;
+    text-decoration: underline;
+    cursor: pointer;
+}

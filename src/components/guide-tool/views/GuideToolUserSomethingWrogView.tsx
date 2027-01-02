@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { LocalizeText } from '../../../api';
+import errorStateImage from '../../../assets/images/help/error-state.png';
 import { Button, Text } from '../../../common';
 import { HandheldPageButton } from '../../../common/handheld/HandheldPageParts';
 import { NativeTextTree } from '../../../common/native-text/NativeTextTree';
@@ -28,7 +29,14 @@ export const GuideToolUserSomethingWrogView: FC<{ onResubmit?: () => void }> = (
         <NativeTextTree>
             <div className="flex flex-col gap-1">
                 <Text>{LocalizeText('guide.help.request.user.guide.disconnected.error.desc')}</Text>
-                {onResubmit && <Button onClick={onResubmit}>{LocalizeText('guide.help.request.user.guide.disconnected.resubmit.button')}</Button>}
+                <div className="flex items-center gap-2">
+                    <img alt="" className="octane-guide-tool__picture" draggable={false} src={errorStateImage} />
+                    {onResubmit && (
+                        <Button className="grow" onClick={onResubmit}>
+                            {LocalizeText('guide.help.request.user.guide.disconnected.resubmit.button')}
+                        </Button>
+                    )}
+                </div>
             </div>
         </NativeTextTree>
     );

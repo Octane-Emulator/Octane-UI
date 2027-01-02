@@ -36,6 +36,11 @@ describe('reward track task icons', () => {
         }
     });
 
+    it('has the pictures of the Habboween 2026 track', () => {
+        for (const action of ['start_campaign', 'find_frogs', 'plant_mnstr', 'treat_mnstr', 'game4', 'finish_campaign'])
+            expect(GetRewardTrackTaskIconUrl(`habboween2026_${action}`), action).toBeTruthy();
+    });
+
     it('matches the action name case-insensitively and returns null for unknown actions', () => {
         expect(GetRewardTrackTaskIconUrl('CHAT_WITH_SOMEONE')).toBe(GetRewardTrackTaskIconUrl('chat_with_someone'));
         expect(GetRewardTrackTaskIconUrl('nope')).toBeNull();

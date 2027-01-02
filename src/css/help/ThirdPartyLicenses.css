@@ -1,0 +1,60 @@
+/* Official third_party_licenses window: 540 x 430, a library menu above the license text. */
+.octane-licenses-window {
+    width: min(540px, calc(100vw - 16px));
+    height: min(430px, calc(100vh - 16px));
+}
+
+.octane-licenses {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    height: 100%;
+}
+
+.octane-licenses__pick {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+}
+
+.octane-licenses__pick select {
+    width: 100%;
+    height: 24px;
+    padding: 0 6px;
+    border: 1px solid #000000;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #000000;
+}
+
+.octane-licenses__text {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 8px;
+    border: 1px solid #a0a0a0;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #000000;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+    user-select: text;
+}
+
+/* On a phone the page itself scrolls, and the menu is big enough for a finger. */
+.octane-handheld-help .octane-licenses__pick select {
+    height: 44px;
+    font-size: 16px;
+}
+
+.octane-handheld-help .octane-licenses__text {
+    flex: none;
+    overflow-y: visible;
+}

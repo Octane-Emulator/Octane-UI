@@ -26,6 +26,7 @@ export const NavigatorSearchResultItemView: FC<NavigatorSearchResultItemViewProp
         if (roomData.doorMode === RoomDataParser.DOORBELL_STATE) return 'octane-navigator-air__door octane-navigator-air__door--doorbell';
         if (roomData.doorMode === RoomDataParser.PASSWORD_STATE) return 'octane-navigator-air__door octane-navigator-air__door--password';
         if (roomData.doorMode === RoomDataParser.INVISIBLE_STATE) return 'octane-navigator-air__door octane-navigator-air__door--invisible';
+        if (roomData.doorMode === RoomDataParser.FRIENDS_ONLY_STATE) return 'octane-navigator-air__door octane-navigator-air__door--friends';
 
         return '';
     };

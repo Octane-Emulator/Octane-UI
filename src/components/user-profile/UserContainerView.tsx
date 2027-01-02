@@ -24,6 +24,7 @@ import { useFriends, useUserDataSnapshot } from '../../hooks';
 import { useIsHandheld } from '../../hooks/handheld/useHandheldLayout';
 import { ProfileAvatarFrameView } from './ProfileAvatarFrameView';
 import { ProfileChangeNameLink } from './ProfileChangeNameLink';
+import { ProfileReservedNamesLink } from './ProfileReservedNamesLink';
 import { RelationshipsContainerView } from './RelationshipsContainerView';
 
 /** UserProfileParser.onlineStatus: 0 offline, 1 online, 2 online but hidden from others. */
@@ -205,6 +206,7 @@ export const UserContainerView: FC<UserContainerViewProps> = (props) => {
                                         {LocalizeText('extended.profile.change.badges')}
                                     </BaseButton>
                                     <ProfileChangeNameLink className="octane-handheld-profile__action" />
+                                    <ProfileReservedNamesLink className="octane-handheld-profile__action" />
                                     {onCustomize && (
                                         <BaseButton className="octane-handheld-profile__action is-wide" onClick={onCustomize}>
                                             {localizeWithFallback('extendedprofile.customize.title', 'Customise profile')}
@@ -376,6 +378,7 @@ export const UserContainerView: FC<UserContainerViewProps> = (props) => {
                                     {LocalizeText('extended.profile.change.badges')}
                                 </BaseButton>
                                 <ProfileChangeNameLink className="octane-extended-profile__link" />
+                                <ProfileReservedNamesLink className="octane-extended-profile__link" />
                                 {onCustomize && (
                                     <BaseButton className="octane-extended-profile__link" type="button" onClick={onCustomize}>
                                         {localizeWithFallback('extendedprofile.customize.title', 'Customise profile')}

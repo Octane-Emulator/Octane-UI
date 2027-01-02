@@ -20,15 +20,17 @@ export interface HandheldHelpIndexViewProps {
     onSafetyBooklet: () => void;
     onSanctionStatus: () => void;
     onMyReports: () => void;
+    onLicenses: () => void;
 }
 
-type Glyph = 'faq' | 'safety' | 'sanction' | 'reports';
+type Glyph = 'faq' | 'safety' | 'sanction' | 'reports' | 'licenses';
 
 const GLYPHS: Record<Glyph, string> = {
     faq: 'M8 2.5 A5.5 5.5 0 1 0 8 13.5 A5.5 5.5 0 1 0 8 2.5 M6.2 6.6 A1.8 1.8 0 1 1 8 8.4 V9.4 M8 11.4 V11.5',
     safety: 'M8 2 L13 4 V8 C13 11 10.8 13.2 8 14 C5.2 13.2 3 11 3 8 V4 Z M5.8 8.2 L7.4 9.8 L10.4 6.6',
     sanction: 'M8 2.5 V13.5 M4 13.5 H12 M3 5 H13 M3 5 L1.5 9 H4.5 Z M13 5 L11.5 9 H14.5 Z',
-    reports: 'M4 2.5 H10 L12.5 5 V13.5 H4 Z M6 7 H10.5 M6 9.5 H10.5 M6 12 H9'
+    reports: 'M4 2.5 H10 L12.5 5 V13.5 H4 Z M6 7 H10.5 M6 9.5 H10.5 M6 12 H9',
+    licenses: 'M5.5 4 L2 8 L5.5 12 M10.5 4 L14 8 L10.5 12'
 };
 
 /** The round picture at the start of a row: a drawing of the hotel or a small glyph on blue. */
@@ -70,8 +72,20 @@ const HelpRow: FC<{ title: string; text?: string; image?: string; glyph?: Glyph;
  * keeps every handler; on its side the cards stand in two columns.
  */
 export const HandheldHelpIndexView: FC<HandheldHelpIndexViewProps> = (props) => {
-    const { guidesEnabled, leaveRoom, onLeaveRoom, onAskGuide, onBully, onEmergency, onFaq, onHabboWay, onSafetyBooklet, onSanctionStatus, onMyReports } =
-        props;
+    const {
+        guidesEnabled,
+        leaveRoom,
+        onLeaveRoom,
+        onAskGuide,
+        onBully,
+        onEmergency,
+        onFaq,
+        onHabboWay,
+        onSafetyBooklet,
+        onSanctionStatus,
+        onMyReports,
+        onLicenses
+    } = props;
 
     return (
         <NativeTextTree>
@@ -152,6 +166,16 @@ export const HandheldHelpIndexView: FC<HandheldHelpIndexViewProps> = (props) => 
                                 testId="help-my-reports"
                                 title={localizeWithFallback('help.main.my.reports.status', 'My reports')}
                                 onClick={onMyReports}
+                            />
+                        </div>
+                    </section>
+                    <section className="octane-handheld-help__section">
+                        <div className="octane-handheld-help__card">
+                            <HelpRow
+                                glyph="licenses"
+                                testId="help-licenses"
+                                title={localizeWithFallback('memenu.settings.other.licenses', 'Third-party licenses')}
+                                onClick={onLicenses}
                             />
                         </div>
                     </section>

@@ -57,6 +57,7 @@ import { useWiredCinematicStore } from '../../hooks/wired/wiredCinematicStore';
 import { WIRED_UI_WARNING_IGNORED_FLAG } from '../../hooks/wired/wiredUIStore';
 import { WiredUIIgnoreWarningsView } from '../room/widgets/wired-ui/WiredUISafetyWarningView';
 import { AirSettingsVolumeRow } from './AirSettingsVolumeRow';
+import { GraphicsRendererSetting } from './GraphicsRendererSetting';
 import { SoundboardVolumeControl } from './SoundboardVolumeControl';
 import { WordFilterSettingsView } from './WordFilterSettingsView';
 
@@ -733,6 +734,7 @@ export const UserSettingsView: FC = () => {
                                 <option value={2}>{localizeWithFallback('memenu.settings.other.keyboard_layout.qwertz', 'QWERTZ')}</option>
                             </Select>
                         </label>
+                        <GraphicsRendererSetting />
                     </div>
                     {confirmsIgnoreWarnings && (
                         <WiredUIIgnoreWarningsView

@@ -1,11 +1,31 @@
-import { RoomSettingsComposer, UpdateHomeRoomMessageComposer } from '@octane/renderer';
-import type { FC } from 'react';
+import {
+    GroupInformationComposer,
+    GroupInformationEvent,
+    type GroupInformationParser,
+    RoomSettingsComposer,
+    UpdateHomeRoomMessageComposer
+} from '@octane/renderer';
+import { type FC, useEffect, useState } from 'react';
 import { FriendlyTime, GetConfigurationValue, GetGroupInformation, GetUserProfile, LocalizeText, ReportType, SendMessageComposer } from '../../../../api';
+import groupDecorateIcon from '../../../../assets/images/groups/native/group_decorate_icon.png';
+import groupTypeRegularIcon from '../../../../assets/images/groups/native/grouptype_icon_0.png';
+import groupTypeExclusiveIcon from '../../../../assets/images/groups/native/grouptype_icon_1.png';
+import groupTypePrivateIcon from '../../../../assets/images/groups/native/grouptype_icon_2.png';
+import groupAdminIcon from '../../../../assets/images/navigator/air/group-admin.png';
+import groupOwnerIcon from '../../../../assets/images/navigator/air/group-owner.png';
 import { LayoutBadgeImageView, LayoutRoomThumbnailView, UserProfileIconView } from '../../../../common';
 import { BaseButton } from '../../../../common/BaseButton';
 import { InlineDialog } from '../../../../common/InlineDialog';
 import { NativeTextTree } from '../../../../common/native-text/NativeTextTree';
-import { useHelp, useNavigatorData, useNavigatorFavourite, useNavigatorRoomInfoPopupStore, useNavigatorUiStore, useUserDataSnapshot } from '../../../../hooks';
+import {
+    useHelp,
+    useMessageEvent,
+    useNavigatorData,
+    useNavigatorFavourite,
+    useNavigatorRoomInfoPopupStore,
+    useNavigatorUiStore,
+    useUserDataSnapshot
+} from '../../../../hooks';
 import { classNames } from '../../../../layout';
 
 const getTradeModeText = (tradeMode: number) => {
@@ -19,6 +39,20 @@ const getTradeModeText = (tradeMode: number) => {
     }
 };
 
+/** AIR room_info_popup group_mode_*: what the player is in the group, how it lets people in, and who may furnish its room. */
+const NavigatorRoomGroupIcons: FC<{ group: GroupInformationParser }> = ({ group }) => {
+    const typeIcon = [groupTypeRegularIcon, groupTypeExclusiveIcon, groupTypePrivateIcon][group.type] ?? groupTypeRegularIcon;
+    const roleIcon = group.isOwner ? groupOwnerIcon : group.isAdmin ? groupAdminIcon : null;
+
+    return (
+        <span className="octane-navigator-air__room-group-icons">
+            {roleIcon && <img alt="" data-role={group.isOwner ? 'owner' : 'admin'} draggable={false} src={roleIcon} />}
+            <img alt="" data-type={group.type} draggable={false} src={typeIcon} />
+            {group.canMembersDecorate && <img alt="" data-decorate="" draggable={false} src={groupDecorateIcon} />}
+        </span>
+    );
+};
+
 export const NavigatorRoomInfoPopupView: FC = () => {
     const room = useNavigatorRoomInfoPopupStore((state) => state.room);
     const visible = useNavigatorRoomInfoPopupStore((state) => state.visible);
@@ -28,6 +62,18 @@ export const NavigatorRoomInfoPopupView: FC = () => {
     const { isFavourite, toggle: toggleFavourite } = useNavigatorFavourite(room?.roomId ?? 0);
     const { report = null } = useHelp('report');
     const { userId } = useUserDataSnapshot();
+    const [group, setGroup] = useState<GroupInformationParser | null>(null);
+    const groupId = (visible && room?.habboGroupId) || 0;
+
+    useEffect(() => {
+        if (groupId > 0) SendMessageComposer(new GroupInformationComposer(groupId, false));
+    }, [groupId]);
+
+    useMessageEvent<GroupInformationEvent>(GroupInformationEvent, (event) => {
+        const parser = event.getParser();
+
+        if (groupId > 0 && parser?.id === groupId) setGroup(parser);
+    });
 
     if (!visible || !room) return null;
 
@@ -98,6 +144,7 @@ export const NavigatorRoomInfoPopupView: FC = () => {
                                 >
                                     <i className="octane-navigator-air__group" />
                                     <span>{room.groupName}</span>
+                                    {group?.id === groupId && <NavigatorRoomGroupIcons group={group} />}
                                 </BaseButton>
                             )}
                         </div>

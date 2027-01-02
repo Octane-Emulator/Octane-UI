@@ -12,7 +12,6 @@ import {
     RoomShakingEffect,
     RoomUnitDropHandItemComposer,
     RoomZoomEvent,
-    TextureUtils,
     TriggerHabbiconComposer,
     VisitUserComposer,
     WiredRoomStateActionComposer
@@ -22,11 +21,14 @@ import {
     CanOpenFurniChooser,
     CanOpenUserChooser,
     ChatMessageTypeEnum,
+    captureRoomScreenshot,
     GetClubMemberLevel,
     GetConfigurationValue,
     IsAnyRoomController,
     LocalizeText,
     localizeWithFallback,
+    OpenUrl,
+    parseScreenshotOptions,
     parseSignId,
     SendMessageComposer,
     TryVisitRoom,
@@ -39,7 +41,9 @@ import { usePerkAllowed } from '../../session/usePerkAllowances';
 import { useTranslation } from '../../translation';
 import { useRoom } from '../useRoom';
 import { runOfficialChatCommand } from './chatInputCommands';
+import { askPicnicShow } from './picnicShowStore';
 import { useRoomStatsStore } from './roomStatsStore';
+import { useShowPing } from './useShowPing';
 
 /**
  * Pure imperative dispatch for the chat-input widget. Exposes
@@ -65,7 +69,8 @@ export const useChatInputActions = () => {
         updateSettings = null
     } = useTranslation('settings', 'translateOutgoing', 'enqueueOutgoingTranslation', 'updateSettings');
     const cameraAllowed = usePerkAllowed('CAMERA');
-    const { roomSession = null } = useRoom('roomSession');
+    const showPing = useShowPing();
+    const { roomSession = null, roomBackgroundColor = 0 } = useRoom('roomSession', 'roomBackgroundColor');
     // Translated lines leave in the order they were typed and only in the room they were typed in: each waits for
     // the one before it, and one whose room has changed meanwhile is dropped.
     const roomSessionRef = useRef(roomSession);
@@ -122,7 +127,16 @@ export const useChatInputActions = () => {
                     setFrameRate: (fps) => {
                         GetTicker().maxFPS = fps;
                     },
-                    setLanguage: (code) => updateSettings?.({ uiTextLanguage: code })
+                    setLanguage: (code) => updateSettings?.({ uiTextLanguage: code }),
+                    openHotelPage: (page) => {
+                        const url = GetConfigurationValue<string>(`chat.command.${page}.url`, '');
+
+                        if (url) OpenUrl(url);
+
+                        return !!url;
+                    },
+                    showPing: () => showPing(roomSession),
+                    playPicnicShow: askPicnicShow
                 });
 
                 if (consumed) return null;
@@ -209,34 +223,28 @@ export const useChatInputActions = () => {
 
                         return null;
                     }
+                    case ':ss':
                     case ':screenshot':
                         if (!roomSession) return null;
 
-                        {
-                            const texture = GetRoomEngine().createTextureFromRoom(roomSession.roomId, 1);
+                        void (async () => {
+                            try {
+                                const options = parseScreenshotOptions(parts.slice(1), roomSession.ownRoomIndex);
+                                const imageUrl = await captureRoomScreenshot(roomSession.roomId, options, roomBackgroundColor);
 
-                            void (async () => {
-                                try {
-                                    let imageUrl: string = null;
-                                    try {
-                                        imageUrl = await TextureUtils.generateImageUrl(texture);
-                                    } finally {
-                                        // A whole-room texture: freed even when the image could not be made.
-                                        texture?.destroy?.(true);
-                                    }
-                                    if (!imageUrl) return;
+                                if (!imageUrl) return;
 
-                                    const link = document.createElement('a');
-                                    link.href = imageUrl;
-                                    link.download = `room_${roomSession.roomId}_${Date.now()}.png`;
-                                    document.body.appendChild(link);
-                                    link.click();
-                                    document.body.removeChild(link);
-                                } catch (e) {
-                                    console.warn('[Screenshot] Failed:', e);
-                                }
-                            })();
-                        }
+                                const link = document.createElement('a');
+                                link.href = imageUrl;
+                                link.download = `room_${roomSession.roomId}_${Date.now()}.png`;
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                            } catch (e) {
+                                console.warn('[Screenshot] Failed:', e);
+                            }
+                        })();
+
                         return null;
                     case ':pickall':
                         if (roomSession?.isRoomOwner || IsAnyRoomController() || (roomSession?.controllerLevel ?? 0) >= RoomControllerLevel.GUEST) {
@@ -398,7 +406,18 @@ export const useChatInputActions = () => {
 
             return null;
         },
-        [roomSession, settings, translateOutgoing, enqueueOutgoingTranslation, showConfirm, showOctaneAlert, cameraAllowed, updateSettings]
+        [
+            roomSession,
+            roomBackgroundColor,
+            settings,
+            translateOutgoing,
+            enqueueOutgoingTranslation,
+            showConfirm,
+            showOctaneAlert,
+            cameraAllowed,
+            updateSettings,
+            showPing
+        ]
     );
 
     return { sendChat };

@@ -13,6 +13,7 @@ import { GetConfigurationValue, OpenUrl } from '../api';
 import { WidgetErrorBoundary } from '../common/error-boundary/WidgetErrorBoundary';
 import { NativeTextTree } from '../common/native-text/NativeTextTree';
 import { useAirLinkAliases, useMentionMessages, useNewUserPromos, useOctaneEventReducer } from '../hooks';
+import { usePicnicShowMessages } from '../hooks/rooms/widgets/usePicnicShowMessages';
 import { AchievementsView } from './achievements/AchievementsView';
 import { GoogleAdsView } from './ads/GoogleAdsView';
 import { AvatarEditorView } from './avatar-editor';
@@ -58,6 +59,7 @@ import { RareValuesView } from './rare-values/RareValuesView';
 import { RightSideView } from './right-side/RightSideView';
 import { RoomView } from './room/RoomView';
 import { HabbiconHubView } from './room/widgets/chat-input/HabbiconHubView';
+import { usePicnicReminder } from './room/widgets/picnic-show/usePicnicReminder';
 import { FurniRentConfirmView } from './room/widgets/rent/FurniRentConfirmView';
 import { RoomQueueWidgetView } from './room/widgets/room-queue/RoomQueueWidgetView';
 import { SoundboardView } from './soundboard/SoundboardView';
@@ -82,6 +84,8 @@ export const MainView: FC = () => {
     useMentionMessages();
     useAirLinkAliases();
     useNewUserPromos();
+    usePicnicReminder();
+    usePicnicShowMessages();
 
     const { landingViewVisible } = useOctaneEventReducer<{ sessionId: number | null; landingViewVisible: boolean }, RoomSessionEvent>(
         [RoomSessionEvent.CREATED, RoomSessionEvent.ENDED],

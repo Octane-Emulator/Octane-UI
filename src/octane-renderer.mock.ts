@@ -311,6 +311,10 @@ export class RoomDoorbellAcceptedEvent extends MessageEvent {}
 export class FlatAccessDeniedMessageEvent extends MessageEvent {}
 export class GenericErrorEvent extends MessageEvent {}
 export class GetGuestRoomResultEvent extends MessageEvent {}
+export class LatencyPingResponseEvent extends MessageEvent {}
+export class PicnicShowEvent extends MessageEvent {}
+export class PlayPicnicShowComposer extends StubClass {}
+export class LatencyPingRequestMessageComposer extends StubClass {}
 export class ConfigurationItemStatesEvent extends MessageEvent {}
 export class ThumbnailStatusMessageEvent extends MessageEvent {}
 
@@ -556,7 +560,10 @@ export class PrivateMarketplaceOfferResultEvent extends StubClass {}
 export class PrivateMarketplaceOffersEvent extends StubClass {}
 export class LivecamStatusEvent extends MessageEvent {}
 export class NameChangeBoughtEvent extends StubClass {}
+export class ReservedNamesEvent extends StubClass {}
 export class GetNameChangeOfferComposer {}
+export class GetReservedNamesComposer {}
+export class ReleaseReservedNameComposer {}
 export class BuyNameChangeComposer {}
 export class RetirePetComposer {
     constructor(public readonly petId: number) {}

@@ -96,4 +96,13 @@ describe('catalog offer tile', () => {
         fireEvent.mouseOut(tile, { buttons: 1, relatedTarget: document.body });
         expect(requestOfferToMover).toHaveBeenCalledWith(item);
     });
+
+    it('marks an offer that comes with a badge', () => {
+        const withBadge = { ...offer(), badgeCode: 'ACH_1' };
+        const products = [withBadge.product, { productType: 'b' }] as IPurchasableOffer['products'];
+        const tile = (shown: IPurchasableOffer) => render(<CatalogOfferTileView offer={shown} selectOffer={() => undefined} />).container;
+
+        expect(tile({ ...withBadge, products } as IPurchasableOffer).querySelector('.octane-catalog-grid-add-on.is-badge')).not.toBeNull();
+        expect(tile({ ...withBadge, products: products.slice(0, 1) } as IPurchasableOffer).querySelector('.octane-catalog-grid-add-on')).toBeNull();
+    });
 });

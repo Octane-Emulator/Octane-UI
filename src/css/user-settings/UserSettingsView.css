@@ -410,6 +410,17 @@
     border-top: 1px solid rgba(0, 0, 0, 0.2);
 }
 
+.air-settings-other__graphics {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.air-settings-other__graphics-status {
+    contain: inline-size;
+    margin: 0;
+}
+
 .air-settings-other__account-title {
     font-weight: bold;
 }

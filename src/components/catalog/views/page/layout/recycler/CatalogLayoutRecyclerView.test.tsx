@@ -125,6 +125,30 @@ describe('recycler page (AIR layout_recycler_xml + recyclerWidget_xml)', () => {
         expect(container.querySelector('.octane-catalog-air-recycler__slots')).toBeNull();
     });
 
+    it('sends an emotion up for every pat Frank gets, until it is out of sight', () => {
+        const { container } = render(<CatalogLayoutRecyclerView page={{} as ICatalogPage} hideNavigation={() => undefined} />);
+        const emotions = () => container.querySelectorAll('.octane-catalog-air-recycler__emotion');
+
+        setStatus(RecyclerStatusMessageEvent.SYSTEM_STATUS_DISABLED);
+        fireEvent.click(screen.getByRole('button', { name: 'recycler.pat_frank' }));
+        fireEvent.click(screen.getByRole('button', { name: 'recycler.pat_frank' }));
+
+        expect(emotions()).toHaveLength(2);
+
+        // The slowest takes 260 px at 30 px a second.
+        act(() => {
+            vi.advanceTimersByTime(2000);
+        });
+
+        expect(emotions()).toHaveLength(2);
+
+        act(() => {
+            vi.advanceTimersByTime(7000);
+        });
+
+        expect(emotions()).toHaveLength(0);
+    });
+
     const fillAndRecycle = () => {
         fireEvent.click(screen.getByRole('listitem', { name: '1' }));
 

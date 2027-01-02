@@ -41,6 +41,12 @@ export interface ChatCommandEnv {
     toggleFullscreen(): void;
     setFrameRate(fps: number): void;
     setLanguage(code: string): void;
+    /** Opens the hotel's news or mail page; false when the hotel has none set. */
+    openHotelPage(page: 'news' | 'mail'): boolean;
+    /** Times one round trip to the server and shows it in a chat bubble. */
+    showPing(): void;
+    /** Plays the New Year's picnic show for everyone in the room: a city, "staff" (short version), "stop" or nothing. */
+    playPicnicShow(what: string): void;
 }
 
 /** Staff from this level up keep `:kick`, `:mute` and `:reload` as server commands. */
@@ -130,6 +136,24 @@ export const runOfficialChatCommand = (command: string, argument: string, parts:
         }
         case ':lang':
             if (argument) env.setLanguage(argument);
+            return HANDLED;
+        case ':link':
+            if (argument) env.createLink(argument);
+            return HANDLED;
+        case ':news':
+        case ':mail':
+            // Without such a page the line is said in the room, as in the official client.
+            return env.openHotelPage(command === ':news' ? 'news' : 'mail') ? HANDLED : NOT_OURS;
+        case ':ping':
+            if (session) env.showPing();
+            return HANDLED;
+        case ':mpgame':
+            // The hotel's to answer: the whole line goes there.
+            env.specialCommand(parts.join(' '));
+            return HANDLED;
+        case ':picnicshow':
+            // The official client has it for staff only; here the room's owner may use it too.
+            if (session && (isStaff || session.isRoomOwner)) env.playPicnicShow(parts.slice(1).join(' ').trim().toLowerCase());
             return HANDLED;
         case ':donate':
             env.createLink('selfdonation/open');
