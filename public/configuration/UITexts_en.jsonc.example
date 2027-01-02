@@ -1381,6 +1381,16 @@
     // memenu
     // ------------------------------------------------------------------------
     "memenu.settings.chat.prefer.old.chat": "Prefer old chat",
+    "memenu.settings.graphics.active.canvas": "Using Canvas 2D.",
+    "memenu.settings.graphics.apply": "Apply and reload",
+    "memenu.settings.graphics.fallback": "WebGPU is unavailable. Using WebGL.",
+    "memenu.settings.graphics.fallback.webgpu": "WebGL is unavailable. Using WebGPU.",
+    "memenu.settings.graphics.reload": "Reloading will reconnect you to the hotel.",
+    "memenu.settings.graphics.renderer": "Graphics renderer",
+    "memenu.settings.graphics.webgpu.experimental": "WebGPU (experimental)",
+    "memenu.settings.licenses.error": "The licenses could not be loaded.",
+    "memenu.settings.licenses.loading": "Loading licenses...",
+    "memenu.settings.licenses.select": "Select a library",
     "memenu.settings.other.avatar.clickthrough": "Click through avatars",
     "memenu.settings.other.catalog.grid.density": "Catalog item size",
     "memenu.settings.other.catalog.show.prices": "Show prices on catalog items",
@@ -1393,6 +1403,7 @@
     "memenu.settings.other.friend.online.notification.2": "Nobody",
     "memenu.settings.other.ignore.room.invites": "Ignore room invites",
     "memenu.settings.other.keyboard.movement": "Move with the arrow keys",
+    "memenu.settings.other.licenses": "Third-party licenses",
     "memenu.settings.other.place.multiple.objects": "Place multiple catalog items",
     "memenu.settings.other.room.wheel.zoom": "Zoom the room with the mouse wheel",
     "memenu.settings.other.skip.purchase.confirmation": "Skip catalog purchase confirmation",
@@ -1474,7 +1485,14 @@
     "namechange.paid.error.credits": "You do not have enough credits for a name change.",
     "namechange.paid.error.disabled": "Name changes cannot be bought right now.",
     "namechange.paid.error.failed": "The name change could not be bought. Your credits were not taken.",
+    "namechange.paid.error.reserved": "Release one of your reserved names before changing your name.",
     "namechange.paid.title": "Change name",
+    "namechange.reserved.confirm": "Release %name%? Another Habbo can take it then.",
+    "namechange.reserved.info": "Your old name stays reserved for you. Releasing it lets another Habbo use it.",
+    "namechange.reserved.link": "Reserved names (%count% / %max%)",
+    "namechange.reserved.none": "You have no reserved names.",
+    "namechange.reserved.release": "Release name",
+    "namechange.reserved.title": "Reserved names",
 
     // ------------------------------------------------------------------------
     // navigator
@@ -3353,6 +3371,7 @@
     // ------------------------------------------------------------------------
     "recycler.broken": "The recycler is out of order right now.",
     "recycler.info.failed": "Recycling failed. Your furni are still in the recycler.",
+    "recycler.pat_frank": "Pat Frank",
 
     // ------------------------------------------------------------------------
     // respect
@@ -4224,6 +4243,7 @@
     "wiredfurni.params.variables.trigger_origin.0": "A wired box in this room",
     "wiredfurni.params.variables.trigger_origin.1": "The web API",
     "wiredfurni.params.variables.trigger_origin.2": "The creator tools",
+    "wiredfurni.params.walk_on.each_step": "On each step, also from one tile of the furni to the next",
     "wiredfurni.params.web_api.allow_write": "Allow writing with the write key",
     "wiredfurni.params.web_api.copy": "Copy",
     "wiredfurni.params.web_api.link": "API documentation",

@@ -1381,6 +1381,16 @@
     // memenu
     // ------------------------------------------------------------------------
     "memenu.settings.chat.prefer.old.chat": "Preferir el chat antiguo",
+    "memenu.settings.graphics.active.canvas": "Se usa Canvas 2D.",
+    "memenu.settings.graphics.apply": "Aplicar y recargar",
+    "memenu.settings.graphics.fallback": "WebGPU no está disponible. Se usa WebGL.",
+    "memenu.settings.graphics.fallback.webgpu": "WebGL no está disponible. Se usa WebGPU.",
+    "memenu.settings.graphics.reload": "Al recargar volverás a conectarte al hotel.",
+    "memenu.settings.graphics.renderer": "Motor gráfico",
+    "memenu.settings.graphics.webgpu.experimental": "WebGPU (experimental)",
+    "memenu.settings.licenses.error": "No se pudieron cargar las licencias.",
+    "memenu.settings.licenses.loading": "Cargando licencias...",
+    "memenu.settings.licenses.select": "Elige una biblioteca",
     "memenu.settings.other.avatar.clickthrough": "Hacer clic a través de los avatares",
     "memenu.settings.other.catalog.grid.density": "Tamaño de los artículos de la tienda",
     "memenu.settings.other.catalog.show.prices": "Mostrar precios en los artículos de la tienda",
@@ -1393,6 +1403,7 @@
     "memenu.settings.other.friend.online.notification.2": "Nadie",
     "memenu.settings.other.ignore.room.invites": "Ignorar invitaciones a salas",
     "memenu.settings.other.keyboard.movement": "Moverse con las flechas",
+    "memenu.settings.other.licenses": "Licencias de terceros",
     "memenu.settings.other.place.multiple.objects": "Colocar varios objetos del catálogo",
     "memenu.settings.other.room.wheel.zoom": "Hacer zoom en la sala con la rueda del ratón",
     "memenu.settings.other.skip.purchase.confirmation": "Omitir confirmación de compra del catálogo",
@@ -1474,7 +1485,14 @@
     "namechange.paid.error.credits": "No tienes créditos suficientes para un cambio de nombre.",
     "namechange.paid.error.disabled": "Ahora mismo no se pueden comprar cambios de nombre.",
     "namechange.paid.error.failed": "No se ha podido comprar el cambio de nombre. No se te han cobrado los créditos.",
+    "namechange.paid.error.reserved": "Libera uno de tus nombres reservados antes de cambiar de nombre.",
     "namechange.paid.title": "Cambiar nombre",
+    "namechange.reserved.confirm": "¿Liberar %name%? Otro Habbo podrá quedárselo.",
+    "namechange.reserved.info": "Tu nombre anterior queda reservado para ti. Si lo liberas, otro Habbo podrá usarlo.",
+    "namechange.reserved.link": "Nombres reservados (%count% / %max%)",
+    "namechange.reserved.none": "No tienes nombres reservados.",
+    "namechange.reserved.release": "Liberar nombre",
+    "namechange.reserved.title": "Nombres reservados",
 
     // ------------------------------------------------------------------------
     // navigator
@@ -3353,6 +3371,7 @@
     // ------------------------------------------------------------------------
     "recycler.broken": "El reciclador está fuera de servicio ahora mismo.",
     "recycler.info.failed": "El reciclaje ha fallado. Tus furnis siguen en el reciclador.",
+    "recycler.pat_frank": "Acariciar a Frank",
 
     // ------------------------------------------------------------------------
     // respect
@@ -4224,6 +4243,7 @@
     "wiredfurni.params.variables.trigger_origin.0": "Una caja Wired de esta sala",
     "wiredfurni.params.variables.trigger_origin.1": "La Web API",
     "wiredfurni.params.variables.trigger_origin.2": "Las herramientas de creador",
+    "wiredfurni.params.walk_on.each_step": "En cada paso, también de una casilla a otra del mismo furni",
     "wiredfurni.params.web_api.allow_write": "Permitir la escritura con la clave de escritura",
     "wiredfurni.params.web_api.copy": "Copiar",
     "wiredfurni.params.web_api.link": "Documentación de la API",
