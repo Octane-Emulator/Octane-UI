@@ -76,6 +76,53 @@ const SEARCH_REQUEST_INTERVAL_MS = 550;
 const roomListChannel = new SerialRequestChannel(SEARCH_REQUEST_INTERVAL_MS);
 const userSearchChannel = new SerialRequestChannel(SEARCH_REQUEST_INTERVAL_MS);
 
+// The same holds for everything else the panel asks: the server drops a request that follows the same kind too soon, and
+// the answer to an action does not say which user or room it was for. Sent all at once, a bulk ban reached the first user
+// only, while that one answer counted as the success of every user. So each kind of request has a channel of its own, one
+// at a time and no faster than the server hears them.
+const LOOKUP_INTERVAL_MS = 550;
+const ACTION_INTERVAL_MS = 1_100;
+const HEAVY_INTERVAL_MS = 2_100;
+type RequestKind = new (...args: never[]) => IMessageComposer<unknown[]>;
+const channels = new Map<unknown, SerialRequestChannel>();
+
+const intervalOf = (kind: unknown): number => {
+    switch (kind) {
+        case HousekeepingFindUserByNameComposer:
+        case HousekeepingFindUserByIdComposer:
+        case HousekeepingFindRoomByIdComposer:
+        case HousekeepingRequestListComposer:
+        case HousekeepingSetPermissionComposer:
+        case HousekeepingWordFilterComposer:
+        case HousekeepingUserNoteComposer:
+        case HousekeepingRemoveProfileImageComposer:
+            return LOOKUP_INTERVAL_MS;
+        case HousekeepingResetUserPasswordComposer:
+        case HousekeepingTransferRoomOwnershipComposer:
+        case HousekeepingDeleteRoomComposer:
+        case HousekeepingGrantItemComposer:
+        case HousekeepingSendHotelAlertComposer:
+        case HousekeepingGetDashboardComposer:
+        case HousekeepingReloadComposer:
+            return HEAVY_INTERVAL_MS;
+        default:
+            return ACTION_INTERVAL_MS;
+    }
+};
+
+/** Sends `composer` when its kind may be sent again, and waits for its answer before the next of that kind leaves. */
+const request = <R>(composer: IMessageComposer<unknown[]>, awaitReply: () => Promise<R>, signal?: AbortSignal): Promise<R> => {
+    const kind = composer.constructor as RequestKind;
+    let channel = channels.get(kind);
+
+    if (!channel) {
+        channel = new SerialRequestChannel(intervalOf(kind));
+        channels.set(kind, channel);
+    }
+
+    return channel.run(() => SendMessageComposer(composer), awaitReply, signal);
+};
+
 /**
  * Shown when the server never answers. The usual cause is an emulator older
  * than the panel: it drops a packet it has no handler for, silently.
@@ -191,18 +238,14 @@ const findUserByNameViaPacket = async (username: string): Promise<IHousekeepingU
 
     if (!trimmed) return null;
 
-    SendMessageComposer(new HousekeepingFindUserByNameComposer(trimmed));
-
     // The server resolves the name itself, so compare the way it does: case-insensitively.
-    return awaitUserDetail((user) => user.username.toLowerCase() === trimmed.toLowerCase());
+    return request(new HousekeepingFindUserByNameComposer(trimmed), () => awaitUserDetail((user) => user.username.toLowerCase() === trimmed.toLowerCase()));
 };
 
 const findUserByIdViaPacket = async (userId: number): Promise<IHousekeepingUser | null> => {
     if (!Number.isFinite(userId) || userId <= 0) return null;
 
-    SendMessageComposer(new HousekeepingFindUserByIdComposer(userId));
-
-    return awaitUserDetail((user) => user.id === userId);
+    return request(new HousekeepingFindUserByIdComposer(userId), () => awaitUserDetail((user) => user.id === userId));
 };
 
 /**
@@ -213,25 +256,25 @@ const findUserByIdViaPacket = async (userId: number): Promise<IHousekeepingUser 
  * action's ack slipping into a waiter that was expecting a different one.
  */
 const runHkAction = async (composer: IMessageComposer<unknown[]>, expectedActionKey: string, timeoutMs = 15_000): Promise<IHousekeepingActionResult> => {
-    SendMessageComposer(composer);
-
     try {
-        return await awaitMessageEvent<HousekeepingActionResultEvent, IHousekeepingActionResult>(HousekeepingActionResultEvent, {
-            timeoutMs,
-            // A server that refuses the permission answers at once under its own key.
-            accept: (e) => e.getParser()?.actionKey === expectedActionKey || e.getParser()?.actionKey === HOUSEKEEPING_DENIED_ACTION_KEY,
-            select: (event) => {
-                const parser = event.getParser();
+        return await request(composer, () =>
+            awaitMessageEvent<HousekeepingActionResultEvent, IHousekeepingActionResult>(HousekeepingActionResultEvent, {
+                timeoutMs,
+                // A server that refuses the permission answers at once under its own key.
+                accept: (e) => e.getParser()?.actionKey === expectedActionKey || e.getParser()?.actionKey === HOUSEKEEPING_DENIED_ACTION_KEY,
+                select: (event) => {
+                    const parser = event.getParser();
 
-                if (!parser) return { ok: false, actionId: null, message: 'no_parser' };
+                    if (!parser) return { ok: false, actionId: null, message: 'no_parser' };
 
-                return {
-                    ok: parser.ok,
-                    actionId: parser.actionId > 0 ? parser.actionId : null,
-                    message: parser.message
-                };
-            }
-        });
+                    return {
+                        ok: parser.ok,
+                        actionId: parser.actionId > 0 ? parser.actionId : null,
+                        message: parser.message
+                    };
+                }
+            })
+        );
     } catch (err) {
         return { ok: false, actionId: null, message: housekeepingFailureKey(err, err instanceof Error ? err.message : 'unknown') };
     }
@@ -279,31 +322,31 @@ const mapRoom = (room: HousekeepingRoomData): IHousekeepingRoom => ({
 const findRoomByIdViaPacket = (roomId: number): Promise<IHousekeepingRoom | null> => {
     if (!Number.isFinite(roomId) || roomId <= 0) return Promise.resolve(null);
 
-    SendMessageComposer(new HousekeepingFindRoomByIdComposer(roomId));
+    return request(new HousekeepingFindRoomByIdComposer(roomId), () =>
+        awaitMessageEvent<HousekeepingRoomDetailEvent, IHousekeepingRoom | null>(HousekeepingRoomDetailEvent, {
+            timeoutMs: 8_000,
+            // Same event answers every room lookup: a detail block for another room would
+            // otherwise settle this waiter. A not-found reply has no room to compare.
+            accept: (event) => {
+                const parser = event.getParser();
 
-    return awaitMessageEvent<HousekeepingRoomDetailEvent, IHousekeepingRoom | null>(HousekeepingRoomDetailEvent, {
-        timeoutMs: 8_000,
-        // Same event answers every room lookup: a detail block for another room would
-        // otherwise settle this waiter. A not-found reply has no room to compare.
-        accept: (event) => {
-            const parser = event.getParser();
+                if (!parser?.found || !parser.room) return true;
 
-            if (!parser?.found || !parser.room) return true;
+                return parser.room.id === roomId;
+            },
+            select: (event) => {
+                const parser = event.getParser();
 
-            return parser.room.id === roomId;
-        },
-        select: (event) => {
-            const parser = event.getParser();
+                if (!parser?.found || !parser.room) return null;
 
-            if (!parser?.found || !parser.room) return null;
+                // Category ids start at 1, so zero means the server sent no settings tail.
+                const settings: IHousekeepingRoomSettings | null =
+                    parser.categoryId > 0 ? { categoryId: parser.categoryId, tradeMode: parser.tradeMode, state: parser.state, tags: [...parser.tags] } : null;
 
-            // Category ids start at 1, so zero means the server sent no settings tail.
-            const settings: IHousekeepingRoomSettings | null =
-                parser.categoryId > 0 ? { categoryId: parser.categoryId, tradeMode: parser.tradeMode, state: parser.state, tags: [...parser.tags] } : null;
-
-            return { ...mapRoom(parser.room), settings };
-        }
-    });
+                return { ...mapRoom(parser.room), settings };
+            }
+        })
+    );
 };
 
 const findRoomByNameViaPacket = (name: string): Promise<IHousekeepingRoom[]> => {
@@ -388,13 +431,16 @@ const maintenanceViaPacket = (action: Exclude<HousekeepingMaintenanceAction, 'st
     runHkAction(new HousekeepingMaintenanceComposer(action, message, minutes), `hotel.maintenance.${action}`);
 
 const getMaintenanceStatusViaPacket = (signal?: AbortSignal): Promise<IHousekeepingMaintenanceStatus> => {
-    SendMessageComposer(new HousekeepingMaintenanceComposer('status', '', 0));
-
-    return awaitMessageEvent<HousekeepingMaintenanceStatusEvent, IHousekeepingMaintenanceStatus>(HousekeepingMaintenanceStatusEvent, {
-        signal,
-        timeoutMs: 8_000,
-        select: (event) => readMaintenanceStatus(event.getParser())
-    });
+    return request(
+        new HousekeepingMaintenanceComposer('status', '', 0),
+        () =>
+            awaitMessageEvent<HousekeepingMaintenanceStatusEvent, IHousekeepingMaintenanceStatus>(HousekeepingMaintenanceStatusEvent, {
+                signal,
+                timeoutMs: 8_000,
+                select: (event) => readMaintenanceStatus(event.getParser())
+            }),
+        signal
+    );
 };
 
 /** Reads the maintenance status parser into a plain object; read it inside `select`, the parser is recycled. */
@@ -441,79 +487,88 @@ const EMPTY_DASHBOARD: IHousekeepingDashboard = {
 };
 
 const getDashboardViaPacket = (signal?: AbortSignal): Promise<IHousekeepingDashboard> => {
-    SendMessageComposer(new HousekeepingGetDashboardComposer());
+    return request(
+        new HousekeepingGetDashboardComposer(),
+        () =>
+            awaitMessageEvent<HousekeepingDashboardEvent, IHousekeepingDashboard>(HousekeepingDashboardEvent, {
+                signal,
+                timeoutMs: 10_000,
+                select: (event) => {
+                    const parser = event.getParser();
 
-    return awaitMessageEvent<HousekeepingDashboardEvent, IHousekeepingDashboard>(HousekeepingDashboardEvent, {
-        signal,
-        timeoutMs: 10_000,
-        select: (event) => {
-            const parser = event.getParser();
+                    if (!parser) return EMPTY_DASHBOARD;
 
-            if (!parser) return EMPTY_DASHBOARD;
-
-            return {
-                onlineUsers: parser.onlineUsers,
-                totalUsers: parser.totalUsers,
-                activeRooms: parser.activeRooms,
-                totalRooms: parser.totalRooms,
-                peakOnlineToday: parser.peakOnlineToday,
-                peakOnlineAllTime: parser.peakOnlineAllTime,
-                pendingTickets: parser.pendingTickets,
-                sanctionsLast24h: parser.sanctionsLast24h,
-                serverUptimeSeconds: parser.serverUptimeSeconds,
-                serverVersion: parser.serverVersion
-            };
-        }
-    });
+                    return {
+                        onlineUsers: parser.onlineUsers,
+                        totalUsers: parser.totalUsers,
+                        activeRooms: parser.activeRooms,
+                        totalRooms: parser.totalRooms,
+                        peakOnlineToday: parser.peakOnlineToday,
+                        peakOnlineAllTime: parser.peakOnlineAllTime,
+                        pendingTickets: parser.pendingTickets,
+                        sanctionsLast24h: parser.sanctionsLast24h,
+                        serverUptimeSeconds: parser.serverUptimeSeconds,
+                        serverVersion: parser.serverVersion
+                    };
+                }
+            }),
+        signal
+    );
 };
 
 const listActionLogViaPacket = (limit: number, signal?: AbortSignal): Promise<IHousekeepingActionLogEntry[]> => {
     const safeLimit = Math.max(1, Math.min(500, Math.floor(limit || 50)));
 
-    SendMessageComposer(new HousekeepingListActionLogComposer(safeLimit));
-
-    return awaitMessageEvent<HousekeepingActionLogEvent, IHousekeepingActionLogEntry[]>(HousekeepingActionLogEvent, {
-        signal,
-        timeoutMs: 10_000,
-        select: (event) =>
-            event.getParser()?.entries.map((entry) => ({
-                id: entry.id,
-                // The log stores unix seconds; the formatters work in milliseconds.
-                timestamp: entry.timestamp * 1000,
-                actorId: entry.actorId,
-                actorName: entry.actorName,
-                targetType: entry.targetType === 'room' || entry.targetType === 'hotel' ? entry.targetType : 'user',
-                targetId: entry.targetId > 0 ? entry.targetId : null,
-                targetLabel: entry.targetLabel,
-                action: entry.action,
-                detail: entry.detail,
-                success: entry.success
-            })) ?? []
-    });
+    return request(
+        new HousekeepingListActionLogComposer(safeLimit),
+        () =>
+            awaitMessageEvent<HousekeepingActionLogEvent, IHousekeepingActionLogEntry[]>(HousekeepingActionLogEvent, {
+                signal,
+                timeoutMs: 10_000,
+                select: (event) =>
+                    event.getParser()?.entries.map((entry) => ({
+                        id: entry.id,
+                        // The log stores unix seconds; the formatters work in milliseconds.
+                        timestamp: entry.timestamp * 1000,
+                        actorId: entry.actorId,
+                        actorName: entry.actorName,
+                        targetType: entry.targetType === 'room' || entry.targetType === 'hotel' ? entry.targetType : 'user',
+                        targetId: entry.targetId > 0 ? entry.targetId : null,
+                        targetLabel: entry.targetLabel,
+                        action: entry.action,
+                        detail: entry.detail,
+                        success: entry.success
+                    })) ?? []
+            }),
+        signal
+    );
 };
 
 /** reveal asks for IP addresses in clear: it needs acc_hk_view_private and the server audits it. */
 const requestListViaPacket = (listKey: string, targetId: number, signal?: AbortSignal, reveal = false): Promise<IHousekeepingList> => {
-    SendMessageComposer(new HousekeepingRequestListComposer(listKey, targetId, reveal ? 1 : undefined));
+    return request(
+        new HousekeepingRequestListComposer(listKey, targetId, reveal ? 1 : undefined),
+        () =>
+            awaitMessageEvent<HousekeepingListEvent, IHousekeepingList>(HousekeepingListEvent, {
+                signal,
+                timeoutMs: 10_000,
+                // Several lists can be in flight when the operator switches quickly.
+                accept: (event) => event.getParser()?.listKey === listKey && event.getParser()?.targetId === targetId,
+                select: (event) => {
+                    const parser = event.getParser();
 
-    return awaitMessageEvent<HousekeepingListEvent, IHousekeepingList>(HousekeepingListEvent, {
-        signal,
-        timeoutMs: 10_000,
-        // Several lists can be in flight when the operator switches quickly.
-        accept: (event) => event.getParser()?.listKey === listKey && event.getParser()?.targetId === targetId,
-        select: (event) => {
-            const parser = event.getParser();
-
-            return {
-                listKey: parser.listKey,
-                targetId: parser.targetId,
-                ok: parser.ok,
-                message: parser.message,
-                columns: [...parser.columns],
-                rows: parser.rows.map((row) => [...row])
-            };
-        }
-    });
+                    return {
+                        listKey: parser.listKey,
+                        targetId: parser.targetId,
+                        ok: parser.ok,
+                        message: parser.message,
+                        columns: [...parser.columns],
+                        rows: parser.rows.map((row) => [...row])
+                    };
+                }
+            }),
+        signal
+    );
 };
 
 export const HousekeepingApi = {

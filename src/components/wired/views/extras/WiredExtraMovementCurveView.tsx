@@ -87,7 +87,7 @@ const FURNI_SOURCES: WiredSourceOption[] = sortWiredSourceOptions(
     'furni'
 );
 const GLOBAL_SOURCES: WiredSourceOption[] = [{ value: SOURCE_TRIGGER, label: 'wiredfurni.params.sources.global' }];
-const CONTEXT_SOURCES: WiredSourceOption[] = [{ value: SOURCE_TRIGGER, label: localizeWithFallback('wiredfurni.params.sources.context', 'Context variables') }];
+const CONTEXT_SOURCES: WiredSourceOption[] = [{ value: SOURCE_TRIGGER, label: 'wiredfurni.params.sources.context' }];
 
 const clamp = (value: number, min: number, max: number, fallback: number) =>
     Number.isFinite(value) ? Math.max(min, Math.min(max, Math.round(value))) : fallback;

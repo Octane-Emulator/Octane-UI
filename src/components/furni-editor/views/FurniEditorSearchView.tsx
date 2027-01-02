@@ -38,9 +38,21 @@ const PAGE_SIZE = 20;
 
 const COLUMNS: { field: SortField; label: string; align: 'left' | 'center' }[] = [
     { field: 'id', label: 'ID', align: 'left' },
-    { field: 'spriteId', label: localizeWithFallback('octane.furni_editor.sprite', 'Sprite'), align: 'left' },
+    {
+        field: 'spriteId',
+        get label() {
+            return localizeWithFallback('octane.furni_editor.sprite', 'Sprite');
+        },
+        align: 'left'
+    },
     { field: 'itemName', label: 'Name', align: 'left' },
-    { field: 'publicName', label: localizeWithFallback('octane.furni_editor.public_name', 'Public Name'), align: 'left' },
+    {
+        field: 'publicName',
+        get label() {
+            return localizeWithFallback('octane.furni_editor.public_name', 'Public Name');
+        },
+        align: 'left'
+    },
     { field: 'type', label: 'Type', align: 'center' },
     { field: 'interactionType', label: 'Interaction', align: 'left' }
 ];

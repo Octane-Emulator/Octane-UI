@@ -10,6 +10,9 @@ import { SendMessageComposer } from '../../api';
 import { acceptTimingCode } from '../../api/hotel-view/LandingViewWidgets';
 import { useMessageEvent } from '../events';
 
+/** The server drops lists asked within half a second of each other (two slots at once), so one without an answer is asked again. */
+export const HALL_OF_FAME_RETRY_MS = 1500;
+
 /**
  * CommunityGoalHallOfFameWidget: the slot's schedule (`landing.view.dynamic.slot.<n>.conf`) is sent
  * as GetCurrentTimingCode 2912; the CurrentTimingCode 1745 answer for that schedule names the goal,
@@ -38,7 +41,6 @@ export const useCommunityGoalHallOfFame = (goalCode: string, schedulingStr: stri
         if (!parser || !acceptTimingCode(schedulingStr, parser.schedulingStr, parser.code)) return;
 
         setRequestedCode(parser.code);
-        SendMessageComposer(new GetCommunityGoalHallOfFameMessageComposer(parser.code));
     });
 
     useEffect(() => {
@@ -50,8 +52,21 @@ export const useCommunityGoalHallOfFame = (goalCode: string, schedulingStr: stri
         if (!goalCode) return;
 
         setRequestedCode(goalCode);
-        SendMessageComposer(new GetCommunityGoalHallOfFameMessageComposer(goalCode));
     }, [goalCode, schedulingStr]);
+
+    const isAnswered = !!data && data.goalCode === requestedCode;
+
+    useEffect(() => {
+        if (!requestedCode || isAnswered) return;
+
+        const ask = () => SendMessageComposer(new GetCommunityGoalHallOfFameMessageComposer(requestedCode));
+
+        ask();
+
+        const interval = window.setInterval(ask, HALL_OF_FAME_RETRY_MS);
+
+        return () => window.clearInterval(interval);
+    }, [isAnswered, requestedCode]);
 
     return data;
 };

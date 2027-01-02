@@ -1749,3 +1749,35 @@ html.octane-user-accent-light .octane-card-shell.octane-card-frame-3.has-profile
         0 0 0 2px #1e7cb8,
         0 0 0 4px rgba(30, 124, 184, 0.3);
 }
+
+/* The names a player had before that the hotel keeps for them. */
+.octane-reserved-names {
+    width: min(300px, calc(100vw - 16px));
+}
+
+.octane-reserved-names__none {
+    margin-top: 10px;
+    opacity: 0.7;
+}
+
+.octane-reserved-names__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 220px;
+    margin: 10px 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.octane-reserved-names__name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.octane-reserved-names__name b {
+    overflow-wrap: anywhere;
+}

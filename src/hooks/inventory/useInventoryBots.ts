@@ -4,12 +4,13 @@ import {
     BotInventoryMessageEvent,
     BotRemovedFromInventoryEvent,
     CreateLinkEvent,
-    GetBotInventoryComposer
+    GetBotInventoryComposer,
+    OctaneEventType
 } from '@octane/renderer';
 import { useEffect, useRef, useState } from 'react';
 import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
 import { cancelRoomObjectPlacement, getPlacingItemId, type IBotItem, SendMessageComposer, UnseenItemCategory } from '../../api';
-import { useMessageEvent } from '../events';
+import { useMessageEvent, useOctaneEvent } from '../events';
 import { useSharedVisibility } from '../useSharedVisibility';
 import { useInventoryUnseenTracker } from './useInventoryUnseenTracker';
 
@@ -88,6 +89,11 @@ const useInventoryBotsState = () => {
 
             CreateLinkEvent('inventory/show');
         }
+    });
+
+    // What changed while the connection was gone was never told: the list is asked for again.
+    useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED, () => {
+        setNeedsUpdate(true);
     });
 
     useMessageEvent<BotAddedToInventoryEvent>(BotAddedToInventoryEvent, (event) => {

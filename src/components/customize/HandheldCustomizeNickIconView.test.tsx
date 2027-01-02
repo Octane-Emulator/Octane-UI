@@ -62,7 +62,7 @@ vi.mock('../../hooks', async () => ({
     }
 }));
 
-import { UserNickIconsEvent } from '@octane/renderer';
+import { CustomPrefixPurchaseFailedEvent, UserNickIconsEvent } from '@octane/renderer';
 import { PRESET_PREFIX_EFFECTS, PRESET_PREFIX_FONTS } from '../../api';
 import { CustomizeNickIconView } from './CustomizeNickIconView';
 import { HandheldCustomizeNickIconView } from './HandheldCustomizeNickIconView';
@@ -246,6 +246,16 @@ describe('CustomizeNickIconView on a phone', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Buy: Star' }));
         expect(h.sent.at(-1)).toEqual({ name: 'buyIcon', args: ['star'] });
+    });
+
+    it('takes the reason of a refused purchase away when another icon is asked for', () => {
+        phone();
+        open();
+        act(() => h.handlers.get(CustomPrefixPurchaseFailedEvent)?.({ getParser: () => ({ message: 'Not enough points.' }) }));
+        expect(screen.getByText('Not enough points.')).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Buy: Star' }));
+        expect(screen.queryByText('Not enough points.')).toBeNull();
     });
 
     it('keeps the desktop window off the phone', () => {

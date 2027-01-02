@@ -750,6 +750,27 @@
     pointer-events: none;
 }
 
+/* AIR inventory_thumb rent_state: inventory_thumb_rent_*, 10 x 10 at 4,4 of the tile. */
+.octane-inventory-window .octane-inventory-thumb-rent {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 1;
+    width: 10px;
+    height: 10px;
+    background: url("../../assets/images/inventory/air/thumb-rent-started.png") no-repeat;
+    image-rendering: var(--octane-pixel-art, pixelated);
+    pointer-events: none;
+}
+
+.octane-inventory-window .octane-inventory-thumb-rent.is-not-started {
+    background-image: url("../../assets/images/inventory/air/thumb-rent-not-started.png");
+}
+
+.octane-inventory-window .octane-inventory-thumb-rent.is-ending {
+    background-image: url("../../assets/images/inventory/air/thumb-rent-ending.png");
+}
+
 /* AIR inventory_thumb + RarityItemGridOverlayWidget (rarity_item_overlay_griditem_xml, GroupItem.updateItemImageVisual):
    a seed tile with a MapStuffData "rarity" shows rarity_item_rarity_item_plaque (36x9 at 0,27 of the 36x36 overlay, the
    overlay at 2,2) with the level in the plaque glyphs (24x5 at 6,29, centred). */

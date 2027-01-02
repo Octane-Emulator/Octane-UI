@@ -1,6 +1,6 @@
 import { MouseEventType } from '@octane/renderer';
 import { type FC, type KeyboardEvent, type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { CatalogType, GetConfigurationValue, GetProductIconUrl, type IPurchasableOffer, Offer, ProductTypeEnum } from '../../../../../api';
+import { CatalogType, GetConfigurationValue, GetProductIconUrl, getOfferAddOn, type IPurchasableOffer, Offer, ProductTypeEnum } from '../../../../../api';
 import { LayoutAvatarImageView, LayoutChatStyleImageView, LayoutGridItem, type LayoutGridItemProps, LayoutHabbiconImageView } from '../../../../../common';
 import { NativeTextTree } from '../../../../../common/native-text/NativeTextTree';
 import { Hint } from '../../../../../common/Tooltip';
@@ -113,6 +113,7 @@ export const CatalogOfferTileView: FC<CatalogOfferTileViewProps> = (props) => {
 
     if (!offer?.product) return null;
     const product = offer.product;
+    const addOn = getOfferAddOn(offer);
     const iconUrl = iconVisible ? resolvedIconUrl : null;
 
     return (
@@ -158,6 +159,7 @@ export const CatalogOfferTileView: FC<CatalogOfferTileViewProps> = (props) => {
                     {product.productType === ProductTypeEnum.CHAT_STYLE && (
                         <LayoutChatStyleImageView className="octane-catalog-grid-chat-style-icon" styleId={product.extraParam} />
                     )}
+                    {addOn && <span aria-hidden="true" className={`octane-catalog-grid-add-on is-${addOn}`} />}
                     {offer.clubLevel > 0 && (
                         <Hint content="Habbo Club">
                             <span aria-label="Habbo Club" className="octane-catalog-grid-club-level" role="img">

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DESKTOP_LAYOUT } from '../../api/handheld/handheldLayout';
 import { getDayNightSlot } from '../../api/hotel-view/DayNightScene';
 import { useHandheldStore } from '../../state/handheldStore';
+import { selectOption } from '../../test-utils/selectOption';
 import { DAY_NIGHT_MOMENT_STORAGE_KEY, useHotelDayNightMomentStore } from './hotelDayNightMomentStore';
 
 const landing = vi.hoisted(() => ({ handler: null as ((event: unknown) => void) | null, homeRoomId: 0, config: {} as Record<string, unknown> }));
@@ -488,5 +489,73 @@ describe('HotelView as the day and night hotel', () => {
         expect(container.querySelector('.octane-handheld-hotel__avatar')).not.toBeNull();
         expect(container.querySelector('.octane-handheld-hotel__scene')).toHaveAttribute('aria-hidden', 'true');
         expect(screen.getByTestId('handheld-hotel-view')).not.toHaveAttribute('data-scene-art');
+    });
+});
+
+/** What staff drag while an editor is open stays where it was put when that editor is saved. */
+describe('HotelView editors and dragging', () => {
+    const savedConfig = () =>
+        JSON.parse(
+            (
+                sent()
+                    .filter((message) => message.name === 'save')
+                    .at(-1).args[0] as { configJson: string }
+            ).configJson
+        );
+
+    const drag = (handle: HTMLElement) => {
+        handle.setPointerCapture = () => undefined;
+        fireEvent.pointerDown(handle, { pointerId: 1, clientX: 0, clientY: 0 });
+        fireEvent.pointerMove(handle, { pointerId: 1, clientX: 300, clientY: 200 });
+        fireEvent.pointerUp(handle, { pointerId: 1, clientX: 300, clientY: 200 });
+    };
+
+    it('keeps the new place of a slot, and the place when it becomes another widget', () => {
+        const { container } = render(<HotelView />);
+
+        sendLanding(true);
+        fireEvent.click(screen.getByRole('button', { name: 'Edit slot 1' }));
+        drag(container.querySelector<HTMLElement>('.hotelview-slot-1 .hotelview-slot-drag-handle'));
+
+        const dropped = savedConfig();
+
+        expect(dropped.positionX).toBeTypeOf('number');
+        fireEvent.submit(container.querySelector('form.hotelview-editor'));
+        expect(sent().filter((message) => message.name === 'save')).toHaveLength(2);
+        expect(savedConfig()).toMatchObject({ positionX: dropped.positionX, positionY: dropped.positionY, catalogPage: 'new_furni' });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Edit slot 1' }));
+        selectOption(container.querySelector<HTMLElement>('form.hotelview-editor [role=combobox]'), 'Daily quest');
+        fireEvent.submit(container.querySelector('form.hotelview-editor'));
+        expect(savedConfig()).toMatchObject({ positionX: dropped.positionX, positionY: dropped.positionY });
+    });
+
+    it('keeps the new place of the Hall of Fame', () => {
+        const { container } = render(<HotelView />);
+
+        sendLanding(true);
+        fireEvent.click(screen.getByRole('button', { name: 'Edit HotelView background' }));
+        drag(container.querySelector<HTMLElement>('.hotelview-hall-of-fame-drag-handle'));
+        fireEvent.submit(container.querySelector('form.hotelview-editor'));
+
+        const scenes = sent().filter((message) => message.name === 'saveScene');
+
+        expect(scenes).toHaveLength(2);
+        expect((scenes[0].args[0] as typeof SCENE).hallOfFameX).toBeGreaterThanOrEqual(0);
+        expect(scenes[1].args[0]).toMatchObject({
+            hallOfFameX: (scenes[0].args[0] as typeof SCENE).hallOfFameX,
+            hallOfFameY: (scenes[0].args[0] as typeof SCENE).hallOfFameY
+        });
+    });
+
+    it('ends the countdown of a slot whose end is cleared', () => {
+        const { container } = render(<HotelView />);
+
+        sendLanding(true, [slot(1, 'expiringcatalogpage', { configJson: JSON.stringify({ endsAt: '2099-01-01T00:00:00.000Z', catalogPage: 'x' }) })]);
+        fireEvent.click(screen.getByRole('button', { name: 'Edit slot 1' }));
+        fireEvent.change(container.querySelector('.hotelview-countdown-editor-input'), { target: { value: '' } });
+        fireEvent.submit(container.querySelector('form.hotelview-editor'));
+
+        expect(savedConfig()).toEqual({ catalogPage: 'x' });
     });
 });

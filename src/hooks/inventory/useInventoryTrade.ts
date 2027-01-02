@@ -1,6 +1,7 @@
 import {
     AdvancedMap,
     GetSessionDataManager,
+    OctaneEventType,
     TradingAcceptComposer,
     TradingAcceptEvent,
     TradingCancelComposer,
@@ -33,7 +34,7 @@ import {
     TradingNotificationType
 } from '../../api';
 import { reopenedTradeState } from '../../api/inventory/TradeReopen';
-import { useMessageEvent } from '../events';
+import { useMessageEvent, useOctaneEvent } from '../events';
 import { useNotificationActions } from '../notification';
 import { useInventoryFurni } from './useInventoryFurni';
 
@@ -131,6 +132,20 @@ const useInventoryTradeState = () => {
         setGroupItems(unlockAllGroups);
     };
 
+    const clearTrade = () => {
+        unlockOfferedItems();
+
+        setOwnUser(null);
+        setOtherUser(null);
+        setTradeState(TradeState.TRADING_STATE_READY);
+    };
+
+    // The server ended the trade with the old connection and could not say so: the window stayed open and the offered
+    // items stayed locked.
+    useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED, () => {
+        if (isTrading) clearTrade();
+    });
+
     const stopTrading = () => {
         if (!isTrading) return;
 
@@ -182,20 +197,10 @@ const useInventoryTradeState = () => {
             }
         }
 
-        unlockOfferedItems();
-
-        setOwnUser(null);
-        setOtherUser(null);
-        setTradeState(TradeState.TRADING_STATE_READY);
+        clearTrade();
     });
 
-    useMessageEvent<TradingCompletedEvent>(TradingCompletedEvent, () => {
-        unlockOfferedItems();
-
-        setOwnUser(null);
-        setOtherUser(null);
-        setTradeState(TradeState.TRADING_STATE_READY);
-    });
+    useMessageEvent<TradingCompletedEvent>(TradingCompletedEvent, () => clearTrade());
 
     useMessageEvent<TradingConfirmationEvent>(TradingConfirmationEvent, () => {
         setCountdown(TRADE_COUNTDOWN_SECONDS);

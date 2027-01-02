@@ -1,9 +1,9 @@
-import { PetAddedToInventoryEvent, type PetData, PetInventoryEvent, PetRemovedFromInventory, RequestPetsComposer } from '@octane/renderer';
+import { OctaneEventType, PetAddedToInventoryEvent, type PetData, PetInventoryEvent, PetRemovedFromInventory, RequestPetsComposer } from '@octane/renderer';
 import { useEffect, useRef, useState } from 'react';
 import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
 import { addSinglePetItem, type IPetItem, mergePetFragments, processPetFragment, removePetItemById, SendMessageComposer, UnseenItemCategory } from '../../api';
 import { onSessionReset } from '../../api/octane/session/SessionLifecycle';
-import { useMessageEvent } from '../events';
+import { useMessageEvent, useOctaneEvent } from '../events';
 import { useSharedVisibility } from '../useSharedVisibility';
 import { useInventoryUnseenTracker } from './useInventoryUnseenTracker';
 
@@ -50,6 +50,12 @@ const useInventoryPetsState = () => {
 
         petMsgFragments = null;
         setIsLoaded(true);
+    });
+
+    // What changed while the connection was gone was never told: the list is asked for again.
+    useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED, () => {
+        petMsgFragments = null;
+        setNeedsUpdate(true);
     });
 
     useMessageEvent<PetAddedToInventoryEvent>(PetAddedToInventoryEvent, (event) => {

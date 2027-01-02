@@ -81,7 +81,9 @@ export const WiredExtraTextInputVariableView: FC = () => {
         return targetDefinitions.find((definition) => definition.itemId === itemId) ?? null;
     }, [targetDefinitions, variableToken]);
 
-    const canUseTextDisplay = !!selectedVariableDefinition?.isTextConnected;
+    // A stored variable whose definition is not there (yet): keep its saved mode.
+    const definitionPending = isCustomVariableToken(variableToken) && !selectedVariableDefinition;
+    const canUseTextDisplay = definitionPending || !!selectedVariableDefinition?.isTextConnected;
 
     useEffect(() => {
         if (!trigger) return;

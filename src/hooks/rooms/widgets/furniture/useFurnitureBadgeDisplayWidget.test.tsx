@@ -94,6 +94,7 @@ describe('badge display engraving', () => {
         mocks.ownerId = 5;
         open('failed');
         expect(mocks.simpleAlert).toHaveBeenCalledTimes(1);
+        expect(mocks.simpleAlert.mock.calls[0][5]).toContain('error-state');
         expect(mocks.sendMessage).toHaveBeenCalledWith(expect.objectContaining({ statueId: 3, achievementId: 0 }));
     });
 });

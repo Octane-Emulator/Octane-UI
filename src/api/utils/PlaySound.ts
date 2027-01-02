@@ -1,4 +1,4 @@
-import { MouseEventType, OctaneSoundEvent } from '@octane/renderer';
+import { OctaneSoundEvent } from '@octane/renderer';
 import { DispatchMainEvent } from '../events';
 
 let canPlaySound = false;
@@ -9,12 +9,13 @@ export const PlaySound = (sampleCode: string) => {
     DispatchMainEvent(new OctaneSoundEvent(OctaneSoundEvent.PLAY_SOUND, sampleCode));
 };
 
-const eventTypes = [MouseEventType.MOUSE_CLICK];
+// Capture: a window that keeps its clicks to itself would keep the sounds off.
+const eventTypes = ['pointerdown', 'click', 'keydown'];
 
 const startListening = () => {
     const stopListening = () =>
         eventTypes.forEach((type) => {
-            window.removeEventListener(type, onEvent);
+            window.removeEventListener(type, onEvent, true);
         });
 
     const onEvent = () => {
@@ -23,7 +24,7 @@ const startListening = () => {
     };
 
     eventTypes.forEach((type) => {
-        window.addEventListener(type, onEvent);
+        window.addEventListener(type, onEvent, true);
     });
 };
 

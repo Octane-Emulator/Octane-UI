@@ -2,11 +2,16 @@ import type { FC } from 'react';
 import { FriendlyTime, guardianText, pendingTicketWindow } from '../../../api';
 import { HANDHELD_TOUCH_FRAME_SCALE } from '../../../api/handheld/handheldWindowFit';
 import bullyIllustration from '../../../assets/images/guide-tool/chat-review/illustrations-bully.png';
+import questionIllustration from '../../../assets/images/help/pending-question.png';
+import tourIllustration from '../../../assets/images/help/pending-tour.png';
 import { Button, LayoutAvatarImageView, OctaneCardContentView, OctaneCardHeaderView, OctaneCardView } from '../../../common';
 import { NativeTextTree } from '../../../common/native-text/NativeTextTree';
 import { useHelp } from '../../../hooks';
 import { useIsHandheld } from '../../../hooks/handheld/useHandheldLayout';
 import { HandheldGuardianNoticeView, HandheldPendingTicket } from './HandheldHelpStatusViews';
+
+/** AIR help_illustrations_*: the picture of each pending window; one of a guide shows the question too. */
+const PICTURES: Record<string, string> = { bully: bullyIllustration, tour: tourIllustration, instructions: questionIllustration };
 
 /**
  * AIR pending_bully_request (HelpController.showPendingTicket): the reporter already has a report
@@ -32,7 +37,7 @@ export const PendingBullyReportView: FC = () => {
                 body={guardianText(`guide.pending.${kind}.description`)}
                 caption={guardianText(`guide.pending.${kind}.subtitle`)}
                 closeLabel={guardianText('alert.close.button')}
-                illustration={bullyIllustration}
+                illustration={PICTURES[kind] ?? questionIllustration}
                 testId="help-pending-ticket"
                 title={guardianText(`guide.pending.${kind}.title`)}
                 onClose={close}
@@ -70,7 +75,7 @@ export const PendingBullyReportView: FC = () => {
                             <div className="octane-guardian-feedback__caption">{guardianText(`guide.pending.${kind}.subtitle`)}</div>
                             <div className="octane-guardian-feedback__body">{guardianText(`guide.pending.${kind}.description`)}</div>
                         </div>
-                        <img alt="" className="octane-guardian-feedback__illustration" draggable={false} src={bullyIllustration} />
+                        <img alt="" className="octane-guardian-feedback__illustration" draggable={false} src={PICTURES[kind] ?? questionIllustration} />
                     </div>
                     {showsTicket && (
                         <div className="octane-guardian-pending__ticket">

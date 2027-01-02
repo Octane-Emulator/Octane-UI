@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -33,7 +34,7 @@ vi.mock('@octane/renderer', async (importOriginal) => {
     });
 });
 vi.mock('../../hooks', () => ({
-    useFurnitureYoutubeWidget: () => ({ objectId: -1, videoId: null, currentVideoState: 0, hasControl: false }),
+    useFurnitureYoutubeWidget: () => ({ objectId: -1, videoId: null, currentVideoState: 0, hasControl: false, onClose: () => {} }),
     useHasPermission: () => false,
     useMessageEvent: on,
     useOctaneEvent: on
@@ -46,7 +47,7 @@ vi.mock('../../api', async (importOriginal) => ({
 }));
 vi.mock('../../common', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), LayoutAvatarImageView: () => null }));
 
-import { RoomSessionEvent, YouTubeRoomBroadcastEvent, YouTubeRoomWatchingComposer } from '@octane/renderer';
+import { RoomSessionEvent, YouTubeRoomBroadcastEvent, YouTubeRoomSettingsEvent, YouTubeRoomWatchingComposer } from '@octane/renderer';
 import { YouTubePlayerView } from './YouTubePlayerView';
 
 const watching = () =>
@@ -77,5 +78,28 @@ describe('YouTubePlayerView room change', () => {
         view.unmount();
 
         expect(watching()).toEqual([true, false]);
+    });
+
+    it('stops the video when the room no longer shows any', () => {
+        render(<YouTubePlayerView />);
+
+        act(() => handlers.get(YouTubeRoomBroadcastEvent)({ getParser: () => ({ videoId: 'dQw4w9WgXcQ', senderName: 'owner', playlist: [] }) }));
+        act(() => handlers.get(YouTubeRoomSettingsEvent)({ getParser: () => ({ youtubeEnabled: false }) }));
+
+        expect(watching()).toEqual([true, false]);
+    });
+
+    it('hears what is on right behind the setting that lets the room show videos', () => {
+        // The toolbar mounted the view by that setting, after the video that was already on had come in and gone.
+        expect(readFileSync('src/components/toolbar/ToolbarView.tsx', 'utf8')).toMatch(/^ *<YouTubePlayerView \/>$/m);
+
+        render(<YouTubePlayerView />);
+
+        act(() => {
+            handlers.get(YouTubeRoomSettingsEvent)({ getParser: () => ({ youtubeEnabled: true }) });
+            handlers.get(YouTubeRoomBroadcastEvent)({ getParser: () => ({ videoId: 'dQw4w9WgXcQ', senderName: 'owner', playlist: [] }) });
+        });
+
+        expect(watching()).toEqual([true]);
     });
 });

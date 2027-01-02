@@ -1,6 +1,7 @@
 import { GuideSessionFeedbackMessageComposer } from '@octane/renderer';
 import type { FC } from 'react';
 import { LocalizeText, SendMessageComposer } from '../../../api';
+import userFeedbackImage from '../../../assets/images/guide-tool/user-feedback.png';
 import { Button, Column, Flex, Text } from '../../../common';
 import { NativeTextTree } from '../../../common/native-text/NativeTextTree';
 import { useIsHandheld } from '../../../hooks/handheld/useHandheldLayout';
@@ -42,17 +43,20 @@ export const GuideToolUserFeedbackView: FC<GuideToolUserFeedbackViewProps> = (pr
                 {userName && userName.length > 0 && (
                     <>
                         <hr className="octane-card-divider m-0 mt-auto" />
-                        <div className="flex flex-col">
-                            <Text bold center className="octane-guide-tool__heading-2">
-                                {LocalizeText('guide.help.request.user.feedback.question')}
-                            </Text>
-                            <div className="flex gap-1">
-                                <Button fullWidth variant="success" onClick={() => giveFeedback(true)}>
-                                    {LocalizeText('guide.help.request.user.feedback.positive.button')}
-                                </Button>
-                                <Button fullWidth variant="danger" onClick={() => giveFeedback(false)}>
-                                    {LocalizeText('guide.help.request.user.feedback.negative.button')}
-                                </Button>
+                        <div className="flex items-end gap-2">
+                            <img alt="" className="octane-guide-tool__picture" draggable={false} src={userFeedbackImage} />
+                            <div className="flex min-w-0 grow flex-col">
+                                <Text bold center className="octane-guide-tool__heading-2">
+                                    {LocalizeText('guide.help.request.user.feedback.question')}
+                                </Text>
+                                <div className="flex gap-1">
+                                    <Button fullWidth variant="success" onClick={() => giveFeedback(true)}>
+                                        {LocalizeText('guide.help.request.user.feedback.positive.button')}
+                                    </Button>
+                                    <Button fullWidth variant="danger" onClick={() => giveFeedback(false)}>
+                                        {LocalizeText('guide.help.request.user.feedback.negative.button')}
+                                    </Button>
+                                </div>
                             </div>
                         </div>
                     </>

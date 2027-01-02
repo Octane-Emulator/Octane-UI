@@ -28,6 +28,13 @@ export const HotelViewDailyQuestWidget: FC<{ fallback: ReactNode }> = ({ fallbac
         if (requestDailyQuest) requestDailyQuest(true, 0);
     }, [requestDailyQuest]);
 
+    // No easy quest left (or none at all), but there are hard ones: show those instead of "all done".
+    const onlyHardLeft = !!dailyQuest && !quest && easyCount === 0 && hardCount > 0;
+
+    useEffect(() => {
+        if (onlyHardLeft && requestDailyQuest) requestDailyQuest(false, 0);
+    }, [onlyHardLeft, requestDailyQuest]);
+
     const chainKey = quest ? `quests.${quest.campaignCode}.${quest.chainCode}` : '';
     const caption = quest
         ? localizeWithFallback(`${chainKey}.chaincaption`, getQuestName(quest))

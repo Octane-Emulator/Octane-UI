@@ -22,6 +22,7 @@ const ALLOWED: Record<string, string> = {
     'src/hooks/chat-history/useChatHistory.ts': 'id counters',
     'src/hooks/notification/hotelAlertToastStore.ts': 'an id counter',
     'src/hooks/mod-tools/modAlertStore.ts': 'an id counter',
+    'src/hooks/translation/useTranslation.ts': 'an id counter: which language was chosen last',
     'src/api/notification/SimpleAlertCounter.ts': 'a counter callers compare before and after a check',
     'src/components/catalog/views/page/layout/marketplace/MarketplacePostOfferView.tsx': 'a double-post lock that releases itself after 5 s',
     'src/components/groups/views/forums/GroupForumComposeView.tsx': 'the forum post cooldown of this page',

@@ -3,7 +3,6 @@ import {
     fromOfficialComparison,
     fromOfficialVariableTarget,
     LocalizeText,
-    localizeWithFallback,
     toOfficialComparison,
     toOfficialVariableTarget,
     WiredFurniType
@@ -70,9 +69,7 @@ const SECONDARY_FURNI_SOURCES: WiredSourceOption[] = sortWiredSourceOptions(
 );
 
 const GLOBAL_SOURCE_OPTIONS: WiredSourceOption[] = [{ value: SOURCE_TRIGGER, label: 'wiredfurni.params.sources.global' }];
-const CONTEXT_SOURCE_OPTIONS: WiredSourceOption[] = [
-    { value: SOURCE_TRIGGER, label: localizeWithFallback('wiredfurni.params.sources.context', 'Current execution') }
-];
+const CONTEXT_SOURCE_OPTIONS: WiredSourceOption[] = [{ value: SOURCE_TRIGGER, label: 'wiredfurni.params.sources.context' }];
 
 const parseStringData = (value: string) => (value?.length ? value.split('\t', -1) : []);
 

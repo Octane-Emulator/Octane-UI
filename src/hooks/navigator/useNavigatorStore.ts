@@ -16,6 +16,7 @@ import {
     GetUserFlatCatsMessageComposer,
     HabboWebTools,
     LegacyExternalInterface,
+    MuteAllInRoomEvent,
     type NavigatorCategoryDataParser,
     type NavigatorEventCategoryDataParser,
     NavigatorHomeRoomEvent,
@@ -40,6 +41,7 @@ import {
 } from '@octane/renderer';
 import { useCallback, useRef, useState } from 'react';
 import {
+    CloneObject,
     CreateRoomSession,
     GenericErrorCode,
     GetConfigurationValue,
@@ -255,6 +257,24 @@ export const useNavigatorStore = () => {
             },
             [isFirstRoomEnter]
         )
+    );
+
+    // Somebody else with rights may have muted the room: the button of the room info goes by what the server says.
+    useMessageEvent<MuteAllInRoomEvent>(
+        MuteAllInRoomEvent,
+        useCallback((event) => {
+            const isMuted = event.getParser().isMuted;
+
+            setNavigatorData((prev) => {
+                if (!prev.enteredGuestRoom) return prev;
+
+                const enteredGuestRoom = CloneObject(prev.enteredGuestRoom);
+
+                enteredGuestRoom.allInRoomMuted = isMuted;
+
+                return { ...prev, enteredGuestRoom };
+            });
+        }, [])
     );
 
     useMessageEvent<RoomScoreEvent>(

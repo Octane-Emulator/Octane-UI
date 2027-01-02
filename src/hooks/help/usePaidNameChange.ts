@@ -24,6 +24,8 @@ export const paidNameChangeErrorText = (result: number): string => {
             return localizeWithFallback('namechange.paid.error.credits', 'You do not have enough credits for a name change.');
         case 4:
             return localizeWithFallback('namechange.paid.error.allowed', 'You can already change your name.');
+        case 6:
+            return localizeWithFallback('namechange.paid.error.reserved', 'Release one of your reserved names before changing your name.');
         default:
             return localizeWithFallback('namechange.paid.error.failed', 'The name change could not be bought. Your credits were not taken.');
     }

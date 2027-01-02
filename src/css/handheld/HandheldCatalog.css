@@ -501,6 +501,15 @@
     padding: 0;
 }
 
+:root[data-handheld] .octane-handheld-shop__tile > .octane-catalog-grid-add-on {
+    top: 4px;
+    left: 4px;
+}
+
+:root[data-handheld] .octane-handheld-shop__tile > .is-limited + .octane-catalog-grid-add-on {
+    top: 18px;
+}
+
 /* ---------------------------------------------------------------- product panel */
 
 :root[data-handheld] .octane-handheld-shop__product {

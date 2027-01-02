@@ -20,6 +20,7 @@ import {
     recordSample,
     sanitizeRecentLookups
 } from '../../api';
+import { onSessionReset } from '../../api/octane/session/SessionLifecycle';
 import { useAccountLocalStorage, useLocalStorage } from '../useLocalStorage';
 
 const AUDIT_POLL_DEFAULT_MS = 30000;
@@ -100,6 +101,32 @@ const useHousekeepingStoreInner = () => {
         []
     );
 
+    // Another player may sign in in this tab: nothing the panel looked up, a new password included, stays for them.
+    useEffect(
+        () =>
+            onSessionReset(() => {
+                userFetchTokenRef.current++;
+                roomFetchTokenRef.current++;
+                setIsVisible(false);
+                setSelectedUser(null);
+                setSelectedRoom(null);
+                setDangerRequest(null);
+                setActionLog([]);
+                setDashboard(null);
+                setIsUserLoading(false);
+                setIsRoomLoading(false);
+                setIsActionPending(false);
+                setLastError(null);
+                setLastSuccess(null);
+                setUserSuggestions([]);
+                setRoomSuggestions([]);
+                setSelectedUserIds([]);
+                setPasswordReveal(null);
+                setMetricsByAction(new Map());
+            }),
+        []
+    );
+
     const fetchDashboard = useCallback(async (signal?: AbortSignal) => {
         setIsDashboardLoading(true);
 
@@ -110,7 +137,7 @@ const useHousekeepingStoreInner = () => {
 
             setDashboard(data ?? null);
         } catch {
-            if (!signal?.aborted) setDashboard(null);
+            // A missed answer keeps the numbers of before; the next refresh replaces them.
         } finally {
             if (!signal?.aborted) setIsDashboardLoading(false);
         }
@@ -124,7 +151,7 @@ const useHousekeepingStoreInner = () => {
 
             setActionLog(Array.isArray(entries) ? entries : []);
         } catch {
-            if (!signal?.aborted) setActionLog([]);
+            // One missed poll keeps the log that is shown.
         }
     }, []);
 

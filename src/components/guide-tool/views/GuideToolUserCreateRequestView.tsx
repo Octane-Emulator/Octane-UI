@@ -1,6 +1,7 @@
 import { GuideSessionCreateMessageComposer } from '@octane/renderer';
 import { type FC, useState } from 'react';
 import { LocalizeText, SendMessageComposer } from '../../../api';
+import userCreateImage from '../../../assets/images/guide-tool/user-create.png';
 import { Button, Text } from '../../../common';
 import { NativeTextTree } from '../../../common/native-text/NativeTextTree';
 import { useIsHandheld } from '../../../hooks/handheld/useHandheldLayout';
@@ -45,9 +46,12 @@ export const GuideToolUserCreateRequestView: FC<GuideToolUserCreateRequestViewPr
                     value={userRequest}
                     onChange={(event) => setUserRequest(event.target.value)}
                 ></textarea>
-                <Button fullWidth disabled={userRequest.length < MIN_REQUEST_LENGTH || isPending} variant="success" onClick={sendRequest}>
-                    {LocalizeText('guide.help.request.user.create.input.button')}
-                </Button>
+                <div className="flex items-end gap-2">
+                    <img alt="" className="octane-guide-tool__picture" draggable={false} src={userCreateImage} />
+                    <Button fullWidth disabled={userRequest.length < MIN_REQUEST_LENGTH || isPending} variant="success" onClick={sendRequest}>
+                        {LocalizeText('guide.help.request.user.create.input.button')}
+                    </Button>
+                </div>
             </div>
         </NativeTextTree>
     );

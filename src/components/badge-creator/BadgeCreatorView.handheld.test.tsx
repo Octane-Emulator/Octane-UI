@@ -65,6 +65,7 @@ vi.mock('../../common', () => {
 });
 vi.mock('../../common/Tooltip', () => ({ Hint: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 
+import { updateCustomBadge } from '../../api/badges';
 import { BadgeCreatorView } from './BadgeCreatorView';
 
 const phone = (orientation: 'portrait' | 'landscape' = 'portrait') => act(() => useHandheldStore.setState({ layout: { active: true, orientation } }));
@@ -208,5 +209,25 @@ describe('BadgeCreatorView strokes', () => {
         } finally {
             getContext.mockRestore();
         }
+    });
+});
+
+/** Save between the click on Edit and the picture's arrival wrote the drawing of before over the chosen badge. */
+describe('BadgeCreatorView edit', () => {
+    it('does not save the drawing of before over a badge whose picture is still loading', async () => {
+        await open();
+
+        fireEvent.mouseDown(canvas(), { button: 0, clientX: 5, clientY: 5 });
+        await act(async () => {
+            fireEvent.click(screen.getByText('Edit'));
+            await Promise.resolve();
+        });
+        await act(async () => {
+            fireEvent.click(screen.getByText('Save changes'));
+            await Promise.resolve();
+        });
+
+        expect(updateCustomBadge).not.toHaveBeenCalled();
+        expect(screen.getByText('Draw something first.')).toBeTruthy();
     });
 });

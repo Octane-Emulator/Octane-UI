@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 const { handlers, removals } = vi.hoisted(() => ({ handlers: new Map<unknown, (event: unknown) => void>(), removals: [] as number[] }));
 
 vi.mock('@octane/renderer', () => ({
+    OctaneEventType: { SOCKET_REAUTHENTICATED: 'SOCKET_REAUTHENTICATED' },
     PetAddedToInventoryEvent: class {},
     PetInventoryEvent: class {},
     PetRemovedFromInventory: class {},
@@ -26,7 +27,10 @@ vi.mock('../../api', () => ({
     SendMessageComposer: vi.fn(),
     UnseenItemCategory: { PET: 3 }
 }));
-vi.mock('../events', () => ({ useMessageEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler) }));
+vi.mock('../events', () => ({
+    useMessageEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler),
+    useOctaneEvent: (type: unknown, handler: (event: unknown) => void) => handlers.set(type, handler)
+}));
 vi.mock('../useSharedVisibility', () => ({ useSharedVisibility: () => ({ isVisible: false, activate: vi.fn(), deactivate: vi.fn() }) }));
 vi.mock('./useInventoryUnseenTracker', () => ({ useInventoryUnseenTracker: () => ({ isUnseen: () => false, resetCategory: () => false }) }));
 

@@ -1,7 +1,7 @@
-import { type MentionListItem, MentionReceivedEvent, MentionsListEvent, MentionsPageEvent } from '@octane/renderer';
+import { type MentionListItem, MentionReceivedEvent, MentionsListEvent, MentionsPageEvent, OctaneEventType } from '@octane/renderer';
 import { useCallback, useEffect } from 'react';
 import { GetConfigurationValue, GetRoomSession, type IMentionEntry, PlaySound } from '../../api';
-import { useMessageEvent } from '../events';
+import { useMessageEvent, useOctaneEvent } from '../events';
 import { useNotificationActions } from '../notification/useNotification';
 import { requestMentions } from './mentionsRequests';
 import { addMention, appendMentions, isMentionsPanelOpen, setMentions } from './mentionsStore';
@@ -67,6 +67,11 @@ export const useMentionMessages = (): void => {
     useMessageEvent<MentionsListEvent>(MentionsListEvent, onMentionsList);
     useMessageEvent<MentionsPageEvent>(MentionsPageEvent, onMentionsPage);
     useMessageEvent<MentionReceivedEvent>(MentionReceivedEvent, onMentionReceived);
+
+    // Who was mentioned while the connection was gone finds it in the list, not only after a reload.
+    useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED, () => {
+        if (GetConfigurationValue<boolean>('mentions_ui.enabled', true)) requestMentions();
+    });
 
     useEffect(() => {
         if (!GetConfigurationValue<boolean>('mentions_ui.enabled', true)) return;

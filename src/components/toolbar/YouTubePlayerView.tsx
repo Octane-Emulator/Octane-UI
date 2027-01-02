@@ -94,7 +94,7 @@ export const YouTubePlayerView: FC = () => {
     const loadedAccountRef = useRef(0);
     const [showVolumeSlider, setShowVolumeSlider] = useState(true);
     const playerRef = useRef<HTMLVideoElement | null>(null);
-    const { objectId: youtubeObjectId, videoId: roomVideoId, currentVideoState, hasControl } = useFurnitureYoutubeWidget();
+    const { objectId: youtubeObjectId, videoId: roomVideoId, currentVideoState, hasControl, onClose: closeYoutubeFurni } = useFurnitureYoutubeWidget();
     const [spectators, setSpectators] = useState<{ id: number; name: string; look: string }[]>([]);
     const [broadcastVideo, setBroadcastVideo] = useState('');
     const [broadcastSender, setBroadcastSender] = useState('');
@@ -105,8 +105,19 @@ export const YouTubePlayerView: FC = () => {
     // so the hook order stays stable across renders.
     const isModerator = useHasPermission('acc_anyroomowner');
 
+    const closePlayer = () => {
+        setIsOpen(false);
+        setInputValue('');
+        setBroadcastVideo('');
+        setBroadcastSender('');
+        setBroadcastPlaylist([]);
+        setWatcherIds(new Set());
+    };
+
     useMessageEvent<YouTubeRoomSettingsEvent>(YouTubeRoomSettingsEvent, (event) => {
-        setYoutubeEnabled(event.getParser().youtubeEnabled);
+        const enabled = event.getParser().youtubeEnabled;
+        setYoutubeEnabled(enabled);
+        if (!enabled) closePlayer();
     });
     useMessageEvent<YouTubeRoomBroadcastEvent>(YouTubeRoomBroadcastEvent, (event) => {
         const parser = event.getParser();
@@ -153,12 +164,9 @@ export const YouTubePlayerView: FC = () => {
     // The player belongs to the room: going straight to another room kept the last room's video playing, and its
     // controls drove the last room's furni. Closing it also sends watching false through the effect above.
     useOctaneEvent<RoomSessionEvent>(RoomSessionEvent.ENDED, () => {
-        setIsOpen(false);
-        setInputValue('');
-        setBroadcastVideo('');
-        setBroadcastSender('');
-        setBroadcastPlaylist([]);
-        setWatcherIds(new Set());
+        closePlayer();
+        // This view is always there, so the TV that was open would still be open in the next room.
+        closeYoutubeFurni();
     });
 
     useEffect(
@@ -274,7 +282,7 @@ export const YouTubePlayerView: FC = () => {
         }
     };
 
-    if (!isOpen) return null;
+    if (!isOpen || !youtubeEnabled) return null;
 
     const videoId = extractVideoId(inputValue);
     const isPlaying = currentVideoState === YoutubeVideoPlaybackStateEnum.PLAYING;

@@ -233,6 +233,9 @@ const useChatWidgetState = () => {
                 text = specialText;
                 styleId = SystemChatStyleEnum.GENERIC;
                 break;
+            case RoomSessionChatEvent.CHAT_TYPE_PING:
+                text = `Ping: ${event.extraParam} ms`;
+                break;
             case RoomSessionChatEvent.CHAT_TYPE_RESPECT:
                 text = LocalizeText('widgets.chatbubble.respect', ['username'], [username]);
 

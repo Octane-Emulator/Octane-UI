@@ -61,6 +61,13 @@ describe('SoundboardActivityView', () => {
         expect(props.onReplay).not.toHaveBeenCalled();
     });
 
+    test('does not replay a pad held by its own cooldown', () => {
+        const props = renderActivity({ padCooldownSeconds: { 3: 12 } });
+
+        fireEvent.click(screen.getByRole('button', { name: 'soundboard.activity.replay Bell' }));
+        expect(props.onReplay).not.toHaveBeenCalled();
+    });
+
     test('lists the muted people by name and unmutes one or all', () => {
         const props = renderActivity({ silencedUserIds: [7, 8], silencedUserNames: { 7: 'tester' } });
 

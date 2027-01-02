@@ -41,6 +41,12 @@ const makeEnv = (over: Partial<ChatCommandEnv> = {}, sessionOver: Record<string,
         toggleFullscreen: log('fullscreen'),
         setFrameRate: log('fps'),
         setLanguage: log('lang'),
+        openHotelPage: (page) => {
+            calls.push(`page ${page}`);
+            return true;
+        },
+        showPing: log('ping'),
+        playPicnicShow: log('picnic'),
         ...over
     };
     const run = (line: string) => {
@@ -198,5 +204,40 @@ describe('official client-side chat commands', () => {
 
         for (const line of ['hello', ':pickall', ':sign 3', ':kicker']) expect(run(line)).toBe(false);
         expect(calls).toEqual([]);
+    });
+
+    it('follows a client link, asks for the ping and sends :mpgame on whole', () => {
+        const { calls, run } = makeEnv();
+
+        expect(run(':link navigator/goto/5')).toBe(true);
+        expect(run(':link')).toBe(true);
+        expect(run(':ping')).toBe(true);
+        expect(run(':mpgame start 2')).toBe(true);
+        expect(calls).toEqual(['link navigator/goto/5', 'ping ', 'special :mpgame start 2'].map((call) => call.trimEnd()));
+    });
+
+    it('opens the news and mail of the hotel, and leaves the line to the room when there is none', () => {
+        const { calls, run } = makeEnv();
+
+        expect(run(':news')).toBe(true);
+        expect(run(':mail')).toBe(true);
+        expect(calls).toEqual(['page news', 'page mail']);
+        expect(makeEnv({ openHotelPage: () => false }).run(':news')).toBe(false);
+    });
+
+    it('plays the picnic show for staff and the owner of the room only, with the whole city name', () => {
+        const guest = makeEnv();
+        const rights = makeEnv({}, { controllerLevel: 3 });
+        const owner = makeEnv({}, { isRoomOwner: true });
+        const staff = makeEnv({ securityLevel: 4 });
+
+        expect(guest.run(':picnicshow')).toBe(true);
+        expect(guest.calls).toEqual([]);
+        expect(rights.run(':picnicshow')).toBe(true);
+        expect(rights.calls).toEqual([]);
+        expect(owner.run(':picnicshow')).toBe(true);
+        expect(owner.calls).toEqual(['picnic ']);
+        expect(staff.run(':picnicshow New York')).toBe(true);
+        expect(staff.calls).toEqual(['picnic new york']);
     });
 });

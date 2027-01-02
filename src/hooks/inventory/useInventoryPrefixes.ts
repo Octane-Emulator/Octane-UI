@@ -1,6 +1,7 @@
 import {
     ActivePrefixUpdatedEvent,
     DeletePrefixComposer,
+    OctaneEventType,
     PrefixReceivedEvent,
     RequestPrefixesComposer,
     SetActivePrefixComposer,
@@ -10,7 +11,7 @@ import {
 import { useEffect, useState } from 'react';
 import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
 import { type IPrefixItem, reselectInventoryItem, SendMessageComposer, UnseenItemCategory } from '../../api';
-import { useMessageEvent } from '../events';
+import { useMessageEvent, useOctaneEvent } from '../events';
 import { useSharedVisibility } from '../useSharedVisibility';
 import { useInventoryUnseenTracker } from './useInventoryUnseenTracker';
 
@@ -69,6 +70,11 @@ const useInventoryPrefixesState = () => {
 
         setPrefixes(newPrefixes);
         setActivePrefix(newPrefixes.find((prefix) => prefix.active) || null);
+    });
+
+    // What changed while the connection was gone was never told: the list is asked for again.
+    useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED, () => {
+        setNeedsUpdate(true);
     });
 
     useMessageEvent<PrefixReceivedEvent>(PrefixReceivedEvent, (event) => {

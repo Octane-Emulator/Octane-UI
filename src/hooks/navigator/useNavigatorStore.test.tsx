@@ -1,4 +1,4 @@
-import { GetGuestRoomResultEvent, GetRoomSessionManager, RoomDataParser } from '@octane/renderer';
+import { GetGuestRoomResultEvent, GetRoomSessionManager, MuteAllInRoomEvent, RoomDataParser } from '@octane/renderer';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CreateRoomSession } from '../../api';
@@ -157,6 +157,27 @@ describe('room data forwards', () => {
             forward(43);
 
             expect(CreateRoomSession).toHaveBeenCalledWith(43);
+        } finally {
+            vi.mocked(GetRoomSessionManager).mockReset();
+        }
+    });
+
+    it('follows somebody else who mutes the room', async () => {
+        vi.mocked(GetRoomSessionManager).mockReturnValue({ getSession: () => ({ roomId: 42 }) } as never);
+
+        try {
+            const { result } = renderHook(() => useNavigatorData(), { wrapper });
+
+            await waitFor(() => expect(result.current).not.toBeNull());
+            forward(42);
+
+            const event = new MuteAllInRoomEvent(() => undefined);
+
+            (event as unknown as { getParser: () => unknown }).getParser = () => ({ isMuted: true });
+            act(() => mockEventDispatcher.dispatchEvent(event as never));
+
+            expect(result.current.navigatorData.enteredGuestRoom.allInRoomMuted).toBe(true);
+            expect(result.current.navigatorData.enteredGuestRoom.roomId).toBe(42);
         } finally {
             vi.mocked(GetRoomSessionManager).mockReset();
         }

@@ -1,6 +1,7 @@
 import {
     type ItemDataStructure,
     type IWiredTradeRule,
+    OctaneEventType,
     WIRED_TRADE_FAILURE_SILENT,
     WIRED_TRADE_REQUIREMENT_ANY,
     WIRED_TRADE_REQUIREMENT_RULES,
@@ -16,7 +17,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
 import { localizeWithFallback, SendMessageComposer, wiredTradeInitialSecondsLeft } from '../../api';
-import { useMessageEvent } from '../events';
+import { useMessageEvent, useOctaneEvent } from '../events';
 import { useNotificationActions } from '../notification';
 import { useInventoryFurni } from './useInventoryFurni';
 import { lockTradeOfferedItems } from './useInventoryTrade';
@@ -159,6 +160,9 @@ const useWiredTradingState = () => {
     });
 
     useMessageEvent<WiredTradeCompletedEvent>(WiredTradeCompletedEvent, () => reset());
+
+    // The trade ended with the old connection, which the server could not say any more.
+    useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED, () => reset());
 
     // The furni come from the inventory, as in a user trade: while the trade is open the furni list is live, so the
     // server's refresh after every offer (the offered items leave the inventory) reaches the grid.

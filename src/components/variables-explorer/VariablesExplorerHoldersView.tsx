@@ -30,12 +30,14 @@ export const VariablesExplorerHoldersView: FC<VariablesExplorerHoldersViewProps>
     const holders = useVariablesExplorerHolders(client, scope, variableName);
     const { targetKind, sortId, page, currentPage, lastPage, scrollKey, status, setStatus, requests, changeFilters } = holders;
 
+    const shownKind = page?.kind ?? targetKind;
+
     const deleteHolder = (entityId: number) => {
         showConfirm(
-            `Remove ${variableName} from ${targetKindLabel(targetKind)} #${entityId}?`,
+            `Remove ${variableName} from ${targetKindLabel(shownKind)} #${entityId}?`,
             () => {
                 client
-                    .deleteEntry(scope, variableName, targetKind, entityId)
+                    .deleteEntry(scope, variableName, shownKind, entityId)
                     .then(() => requests.refresh())
                     .catch((error) => setStatus(explorerErrorMessage(error)));
             },
@@ -53,7 +55,7 @@ export const VariablesExplorerHoldersView: FC<VariablesExplorerHoldersViewProps>
                 variablesType={scope}
                 hasValue={hasValue}
                 holders={page?.holders ?? []}
-                describeHolder={(_entityType, entityId, entityName) => explorerHolderDescription(targetKind, entityId, entityName)}
+                describeHolder={(_entityType, entityId, entityName) => explorerHolderDescription(shownKind, entityId, entityName)}
                 currentPage={currentPage}
                 totalEntries={page?.total ?? 0}
                 lastPage={lastPage}
@@ -78,7 +80,7 @@ export const VariablesExplorerHoldersView: FC<VariablesExplorerHoldersViewProps>
                         onChange: (value) => changeFilters(targetKind, value)
                     }
                 ]}
-                onManage={(holder) => onManage({ scope, kind: targetKind, entityId: holder.entityId })}
+                onManage={(holder) => onManage({ scope, kind: shownKind, entityId: holder.entityId })}
                 onDelete={client.hasWriteAccess ? (holder) => deleteHolder(holder.entityId) : undefined}
                 onClose={onClose}
                 infoText={localizeWithFallback(

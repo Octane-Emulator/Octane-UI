@@ -80,6 +80,14 @@
     font-weight: 700;
 }
 
+/* AIR help_user_create, help_user_pending, help_user_feedback and help_guide_accept, at their own size. */
+.octane-guide-tool__picture {
+    flex: none;
+    max-width: none;
+    pointer-events: none;
+    image-rendering: var(--octane-pixel-art, pixelated);
+}
+
 /* The family wins over every face set by a child; buttons and inputs carry important Tailwind sizes, which an
    important rule in the earlier base layer outranks. */
 @layer base {

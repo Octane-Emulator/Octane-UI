@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DESKTOP_LAYOUT } from '../../api/handheld/handheldLayout';
 import { useHandheldStore } from '../../state/handheldStore';
+import { selectOption } from '../../test-utils/selectOption';
 
 const wheel = vi.hoisted(() => ({
     pendingPrizeId: -1,
@@ -30,7 +31,8 @@ const prizes = [
     { id: 5, type: 'nothing', spriteId: 0, badgeCode: '', amount: 0, pointsType: 0, label: '' },
     { id: 6, type: 'spin', spriteId: 0, badgeCode: '', amount: 2, pointsType: 0, label: '' }
 ];
-const adminPrizes = [{ id: 9, type: 'credits', value: '', amount: 100, pointsType: 0, weight: 3, label: 'Hundred' }];
+const HUNDRED = { id: 9, type: 'credits', value: '', amount: 100, pointsType: 0, weight: 3, label: 'Hundred' };
+let adminPrizes = [HUNDRED];
 
 vi.mock('../../hooks', async (importOriginal) => ({
     ...(await importOriginal<object>()),
@@ -55,6 +57,7 @@ vi.mock('../../hooks', async (importOriginal) => ({
     })
 }));
 
+import { FortuneWheelSettingsView } from './FortuneWheelSettingsView';
 import { FortuneWheelView } from './FortuneWheelView';
 
 const show = () =>
@@ -77,6 +80,7 @@ const endTransition = () => {
 
 describe('FortuneWheelView on a phone', () => {
     beforeEach(() => {
+        adminPrizes = [HUNDRED];
         wheel.trackers = [];
         wheel.pendingPrizeId = -1;
         wheel.canManage = false;
@@ -175,6 +179,36 @@ describe('FortuneWheelView on a phone', () => {
         fireEvent.click(screen.getByTestId('wheel-settings-back'));
         expect(screen.queryByTestId('wheel-settings')).toBeNull();
         expect(screen.getByTestId('wheel-page').dataset.covered).toBe('false');
+    });
+
+    // Badges became "nothing", other currencies duckets, and several pieces of furni one, on any save.
+    it.each(['phone', 'desktop'])('saves prizes nobody touched as they came (%s)', (layout) => {
+        adminPrizes = [
+            { id: 1, type: 'badge', value: 'ACH_Wheel1', amount: 1, pointsType: 0, weight: 2, label: 'Badge' },
+            { id: 2, type: 'points', value: '', amount: 30, pointsType: 103, weight: 2, label: 'Thirty' },
+            { id: 3, type: 'points', value: '', amount: 20, pointsType: 5, weight: 2, label: 'Twenty' },
+            { id: 4, type: 'points', value: '', amount: 10, pointsType: 0, weight: 2, label: 'Ten' },
+            { id: 5, type: 'item', value: '1234', amount: 3, pointsType: 0, weight: 2, label: 'Chairs' },
+            { id: 6, type: 'spin', value: '', amount: 2, pointsType: 0, weight: 2, label: 'Spins' },
+            { id: 7, type: 'nothing', value: '', amount: 0, pointsType: 0, weight: 2, label: '' }
+        ];
+        if (layout === 'desktop') act(() => useHandheldStore.setState({ layout: DESKTOP_LAYOUT }));
+
+        render(<FortuneWheelSettingsView onClose={() => undefined} />);
+        // The desktop window is drawn in a portal; Save is its last button.
+        fireEvent.click(layout === 'desktop' ? [...document.body.querySelectorAll('button')].at(-1) : screen.getByTestId('wheel-settings-save'));
+
+        expect(wheel.saveAdminPrizes).toHaveBeenCalledWith(adminPrizes);
+    });
+
+    it('makes a badge prize from the code that is typed', () => {
+        render(<FortuneWheelSettingsView onClose={() => undefined} />);
+
+        selectOption(screen.getByRole('combobox', { name: 'Type' }), 'Badge');
+        fireEvent.change(screen.getByRole('textbox', { name: 'Value' }), { target: { value: ' ACH_New ' } });
+        fireEvent.click(screen.getByTestId('wheel-settings-save'));
+
+        expect(wheel.saveAdminPrizes).toHaveBeenCalledWith([{ id: 9, type: 'badge', value: 'ACH_New', amount: 1, pointsType: 0, weight: 3, label: 'Hundred' }]);
     });
 
     it('keeps the desktop window when the phone layout is off', () => {

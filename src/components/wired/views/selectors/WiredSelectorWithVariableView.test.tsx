@@ -156,4 +156,13 @@ describe('WiredSelectorWithVariableView reference value (AIR WithVariable + Valu
         expect(screen.getByRole('alert')).toBeTruthy();
         expect(baseProps.validate()).toBe(false);
     });
+
+    it('keeps select by value while the definition of the saved variable is not there', () => {
+        trigger = { stringData: '', intData: [2, 2, 0, 12, 0, 0], variableIds: ['user:77'] };
+        render(<WiredSelectorWithVariableView selectorTarget="user" />);
+
+        expect(selectByValue()).toBeChecked();
+        baseProps.save();
+        expect(setIntParams).toHaveBeenLastCalledWith([2, 2, 0, 12, 0, 0]);
+    });
 });

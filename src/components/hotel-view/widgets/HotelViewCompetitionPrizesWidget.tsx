@@ -48,7 +48,7 @@ const EarnedPrizesView: FC<{ prizes: PrizeData[]; redeeming: number; redeem: (co
                             <BaseButton
                                 type="button"
                                 className="hotelview-widget-button"
-                                disabled={redeeming === prize.communityGoalId}
+                                disabled={redeeming > 0}
                                 onClick={() => redeem(prize.communityGoalId)}
                             >
                                 {localizeWithFallback('landing.view.competition.redeemprize.redeem', 'Claim your prize!')}
@@ -114,6 +114,10 @@ export const HotelViewCompetitionPrizesWidget: FC<{ fallback: ReactNode }> = ({ 
                         <div className="hotelview-competition-prizes-ranks">
                             {PRIZE_LEVELS.map((level) => {
                                 const { start, end } = getPrizeRankLimits(level, goal.rewardUserLimits);
+
+                                // A level the goal gives nobody (no limit set for it) has no ranks to show.
+                                if (end < start) return null;
+
                                 const single = start === end;
 
                                 return (

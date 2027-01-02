@@ -16,6 +16,22 @@ import { useHousekeeping, useHousekeepingConfirm } from '../../../../hooks';
 import { HousekeepingButton, HousekeepingPill } from '../common/HousekeepingParts';
 
 /**
+ * How often the user was punished: bans, warnings, mutes, kicks and trade locks, whoever gave them and with which tool. An
+ * emulator without that list only knows the sanctions of the moderation tool. Null when neither can be read.
+ */
+const countPunishments = async (userId: number, signal: AbortSignal): Promise<number | null> => {
+    const punishments = await HousekeepingApi.requestList('user.punishments', userId, signal);
+    const count = Number(punishments.ok ? punishments.rows[0]?.[0] : NaN);
+
+    if (Number.isInteger(count)) return count;
+    if (signal.aborted) return null;
+
+    const sanctions = await HousekeepingApi.requestList('user.sanctions', userId, signal);
+
+    return sanctions.ok ? sanctions.rows.length : null;
+};
+
+/**
  * The sanction the escalation suggests for the reported user, from how many sanctions they
  * already have, with a one-click apply after a confirm. The reason names the ticket. The
  * history loads on request: the list request is rate-limited, and several tickets asking at
@@ -38,11 +54,11 @@ export const HousekeepingTicketEscalationView: FC<{ ticket: IssueMessageData }> 
 
         setFailed(false);
 
-        HousekeepingApi.requestList('user.sanctions', ticket.reportedUserId, controller.signal)
-            .then((result) => {
+        countPunishments(ticket.reportedUserId, controller.signal)
+            .then((count) => {
                 if (controller.signal.aborted) return;
-                if (result.ok) setPastSanctions(result.rows.length);
-                else setFailed(true);
+                if (count === null) setFailed(true);
+                else setPastSanctions(count);
             })
             .catch(() => {
                 if (!controller.signal.aborted) setFailed(true);

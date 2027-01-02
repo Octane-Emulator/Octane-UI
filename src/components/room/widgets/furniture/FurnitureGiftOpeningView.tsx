@@ -122,7 +122,7 @@ export const FurnitureGiftOpeningView: FC = () => {
                         <Column overflow="hidden">
                             {/* AIR packagecard_new `warning`: staff gifts say so; any other gift warns about links in its message. */}
                             <div className={`octane-gift-banner ${trustedSender ? 'is-trusted' : 'is-untrusted'}`}>
-                                {!trustedSender && <span className="octane-gift-banner__icon" />}
+                                <span className="octane-gift-banner__icon" />
                                 <span className="octane-gift-banner__text">
                                     {trustedSender
                                         ? localizeWithFallback('gift.trusted.banner.text', 'This gift was sent to you by a staff member.')
@@ -133,7 +133,13 @@ export const FurnitureGiftOpeningView: FC = () => {
                                 </span>
                             </div>
                             <div className="flex justify-center items-center overflow-auto">
-                                <LayoutGiftTagView figure={senderFigure} message={text} userName={senderName} onSenderClick={openSenderProfile} />
+                                <LayoutGiftTagView
+                                    figure={senderFigure}
+                                    message={text}
+                                    staff={trustedSender}
+                                    userName={senderName}
+                                    onSenderClick={openSenderProfile}
+                                />
                             </div>
                             {isOwnerOfFurniture && (
                                 <div className="flex gap-1">

@@ -8,6 +8,7 @@ import { usePetCommandNames, useRoom, useRoomKeyboardMovement, useRoomWheelZoom 
 import { openFurniAreaMenuAt } from '../../hooks/rooms/widgets/furniAreaMenuStore';
 import { isHandheldActive } from '../../state/handheldStore';
 import { RoomSpectatorView } from './spectator/RoomSpectatorView';
+import { PicnicShowView } from './widgets/picnic-show/PicnicShowView';
 import { RoomWidgetsView } from './widgets/RoomWidgetsView';
 import { RoomStatsView } from './widgets/room-stats/RoomStatsView';
 import { WiredCinematicEventsView } from './widgets/wired-cinematic/WiredCinematicEventsView';
@@ -181,6 +182,7 @@ export const RoomView: FC = () => {
                             <WidgetErrorBoundary name="WiredCinematicEvents">
                                 <WiredCinematicEventsView />
                             </WidgetErrorBoundary>
+                            <PicnicShowView />
                             <RoomStatsView />
                             {roomSession instanceof RoomSession && (
                                 <>

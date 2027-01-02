@@ -202,13 +202,6 @@ export const WiredTriggerVariableChangedView: FC = () => {
         setMode(intData.length > 5 && intData[5] === MODE_PICKED_BOXES ? MODE_PICKED_BOXES : MODE_SELECTED_VARIABLE);
     }, [trigger]);
 
-    useEffect(() => {
-        if (targetType !== 'global' || mode === MODE_PICKED_BOXES) return;
-
-        setCreatedEnabled(false);
-        setDeletedEnabled(false);
-    }, [targetType, mode]);
-
     const save = () => {
         setStringParam('');
         setVariableIds(pickedBoxes || !variableToken ? [] : [toWiredVariableId(targetType, variableToken)]);

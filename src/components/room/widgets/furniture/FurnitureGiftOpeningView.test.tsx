@@ -35,7 +35,7 @@ vi.mock('../../../../api', async (importOriginal) => ({
 }));
 vi.mock('../../../../common', async (importOriginal) => ({
     ...(await importOriginal<Record<string, unknown>>()),
-    LayoutGiftTagView: () => <i data-testid="gift-card" />,
+    LayoutGiftTagView: ({ staff }: { staff?: boolean }) => <i data-staff={!!staff} data-testid="gift-card" />,
     LayoutCurrencyIcon: ({ className, type }: { className?: string; type: number }) => <i className={className} data-type={type} />
 }));
 
@@ -50,15 +50,17 @@ describe('gift card banner (AIR packagecard_new warning)', () => {
         expect(document.querySelector('.octane-gift-banner.is-untrusted')).not.toBeNull();
         expect(document.querySelector('.octane-gift-banner__icon')).not.toBeNull();
         expect(screen.getByText(/NEVER visit websites/)).toBeInTheDocument();
+        expect(screen.getByTestId('gift-card').dataset.staff).toBe('false');
     });
 
-    it('says a staff gift is from staff, without the warning', () => {
+    it('says a staff gift is from staff, on the staff card and with a check mark for the warning', () => {
         present.trustedSender = true;
 
         render(<FurnitureGiftOpeningView />);
 
         expect(document.querySelector('.octane-gift-banner.is-trusted')).not.toBeNull();
-        expect(document.querySelector('.octane-gift-banner__icon')).toBeNull();
+        expect(document.querySelector('.octane-gift-banner__icon')).not.toBeNull();
+        expect(screen.getByTestId('gift-card').dataset.staff).toBe('true');
         expect(screen.getByText(/sent to you by a staff member/)).toBeInTheDocument();
         expect(screen.queryByText(/NEVER visit websites/)).toBeNull();
     });

@@ -6,16 +6,6 @@ import { NativeTextTree } from '../../common/native-text/NativeTextTree';
 import { Select } from '../../common/Select';
 import type { CategoryDef, EditRow } from './FortuneWheelSettingsView';
 
-/** English names of the prize types, for a hotel whose texts lack the key. */
-const CATEGORY_FALLBACKS: Record<string, string> = {
-    item: 'Furni',
-    diamonds: 'Diamonds',
-    duckets: 'Duckets',
-    credits: 'Credits',
-    spins: 'Extra spins',
-    nothing: 'Nothing'
-};
-
 export interface HandheldFortuneWheelSettingsViewProps {
     rows: EditRow[];
     categories: CategoryDef[];
@@ -85,21 +75,31 @@ export const HandheldFortuneWheelSettingsView: FC<HandheldFortuneWheelSettingsVi
                                 >
                                     {categories.map((cat) => (
                                         <option key={cat.key} value={cat.key}>
-                                            {localizeWithFallback(cat.labelKey, CATEGORY_FALLBACKS[cat.key] ?? cat.key)}
+                                            {localizeWithFallback(cat.labelKey, cat.fallback)}
                                         </option>
                                     ))}
                                 </Select>
                             </div>
                             <div className="octane-handheld-wheel-settings__field">
                                 <span className="octane-handheld-wheel-settings__label">{valueLabel}</span>
-                                <NumberInput
-                                    aria-label={valueLabel}
-                                    className="octane-handheld-wheel-settings__input"
-                                    disabled={row.category === 'nothing'}
-                                    steppers={false}
-                                    value={row.num}
-                                    onChange={(event) => onUpdate(row.id, { num: parseInt(event.target.value, 10) || 0 })}
-                                />
+                                {row.category === 'badge' ? (
+                                    <input
+                                        aria-label={valueLabel}
+                                        className="octane-handheld-wheel-settings__input"
+                                        type="text"
+                                        value={row.code}
+                                        onChange={(event) => onUpdate(row.id, { code: event.target.value })}
+                                    />
+                                ) : (
+                                    <NumberInput
+                                        aria-label={valueLabel}
+                                        className="octane-handheld-wheel-settings__input"
+                                        disabled={row.category === 'nothing'}
+                                        steppers={false}
+                                        value={row.num}
+                                        onChange={(event) => onUpdate(row.id, { num: parseInt(event.target.value, 10) || 0 })}
+                                    />
+                                )}
                             </div>
                             <div className="octane-handheld-wheel-settings__field">
                                 <span className="octane-handheld-wheel-settings__label">{weightLabel}</span>

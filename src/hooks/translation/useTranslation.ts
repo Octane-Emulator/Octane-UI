@@ -176,7 +176,11 @@ const dispatchLocalizationUpdated = () => {
     window.dispatchEvent(new CustomEvent('octane-localization-updated'));
 };
 
+/** The language chosen last: a file that loads slowly does not replace the texts of one chosen after it. */
+let latestLocaleRequest = 0;
+
 export const applyTextTranslationLocale = async (languageCode: string): Promise<void> => {
+    const request = ++latestLocaleRequest;
     const localizationManager = GetLocalizationManager();
     const sessionDataManager = GetSessionDataManager();
     const selectedLocale = resolveTextTranslationLocale(languageCode || '');
@@ -207,6 +211,9 @@ export const applyTextTranslationLocale = async (languageCode: string): Promise<
     const textUrl = getTextTranslationUrl(selectedLocale.file);
     const furnitureUrl = getFurnitureTranslationUrl(selectedLocale.file);
     const data = await loadTextTranslationData(selectedLocale.file, textUrl);
+
+    if (request !== latestLocaleRequest) return;
+
     const overrideValues = new Map<string, string>();
 
     Object.keys(data || {}).forEach((key) => {
@@ -216,7 +223,9 @@ export const applyTextTranslationLocale = async (languageCode: string): Promise<
 
     dispatchLocalizationUpdated();
 
-    void sessionDataManager.applyFurnitureDataOverrides(furnitureUrl).catch(() => sessionDataManager.clearFurnitureDataOverrides());
+    void sessionDataManager.applyFurnitureDataOverrides(furnitureUrl).catch(() => {
+        if (request === latestLocaleRequest) sessionDataManager.clearFurnitureDataOverrides();
+    });
 };
 
 const getBrowserLanguageCode = () => {

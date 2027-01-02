@@ -482,7 +482,8 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
 
     return (
         <NativeTextTree>
-            {youtubeEnabled && <YouTubePlayerView />}
+            {/* Always there: what is on comes right behind the room's setting, before a view mounted by that setting listens. */}
+            <YouTubePlayerView />
 
             {isHandheld && (
                 <HandheldToolbarView

@@ -137,4 +137,17 @@ describe('variable add-ons send their variables as variable ids (AIR readVariabl
         expect(setStringParam).toHaveBeenLastCalledWith('');
         expect(setVariableIds).toHaveBeenLastCalledWith(['room:8']);
     });
+
+    it('variable capturer: the text display stays while the definition is not there, and goes for one without texts', () => {
+        trigger = { stringData: 'answer', intData: [1], variableIds: ['ctx:77'] };
+        render(<WiredExtraTextInputVariableView />);
+        baseProps.save();
+        expect(setIntParams.mock.lastCall?.[0][0]).toBe(1);
+
+        cleanup();
+        trigger = { stringData: 'answer', intData: [1], variableIds: ['ctx:10'] };
+        render(<WiredExtraTextInputVariableView />);
+        baseProps.save();
+        expect(setIntParams.mock.lastCall?.[0][0]).toBe(0);
+    });
 });

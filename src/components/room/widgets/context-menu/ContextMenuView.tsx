@@ -1,4 +1,4 @@
-import { GetStage, type OctaneRectangle, RoomObjectType } from '@octane/renderer';
+import { GetStage, type OctaneRectangle, RoomObjectCategory, RoomObjectType } from '@octane/renderer';
 import { type FC, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AddAnimationTickerCallback, FixedSizeStack, GetRoomObjectBounds, GetRoomObjectScreenLocation, GetRoomSession } from '../../../../api';
 import type { BaseProps } from '../../../../common';
@@ -21,6 +21,25 @@ interface ContextMenuViewProps extends BaseProps<HTMLDivElement> {
     /** AIR AvatarContextInfoButtonView: the bubble sits this far above the anchor (negative is up), for every unit type. */
     anchorGap?: number;
 }
+
+/** AIR keeps whether the menus over people, bots and pets are collapsed for all of them, over a reload too. */
+const COLLAPSED_KEY = 'habbo.avatarContextMenu.collapsed';
+
+const isMenuCollapsed = (): boolean => {
+    try {
+        return window.localStorage.getItem(COLLAPSED_KEY) === 'true';
+    } catch {
+        return false;
+    }
+};
+
+const keepMenuCollapsed = (collapsed: boolean) => {
+    try {
+        window.localStorage.setItem(COLLAPSED_KEY, String(collapsed));
+    } catch {
+        // Storage blocked: the menu is collapsed until it closes.
+    }
+};
 
 const LOCATION_STACK_SIZE = 25;
 const BUBBLE_DROP_SPEED = 3;
@@ -63,7 +82,7 @@ const ContextMenuBubbleView: FC<ContextMenuViewProps> = ({
     const [pos, setPos] = useState<{ x: number; y: number }>({ x: null, y: null });
     const [opacity, setOpacity] = useState(1);
     const [isFading, setIsFading] = useState(false);
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState(() => category === RoomObjectCategory.UNIT && isMenuCollapsed());
     const elementRef = useRef<HTMLDivElement>(null);
     // The parent passes onClose inline, a new function each render: keying the fade on it restarted the five
     // seconds at every parent render.
@@ -123,9 +142,9 @@ const ContextMenuBubbleView: FC<ContextMenuViewProps> = ({
 
     const getClassNames = useMemo(() => {
         const classes = ['octane-context-menu', pos.x !== null ? 'visible' : 'invisible'];
-        if (isCollapsed) classes.push('menu-hidden');
+        if (collapsable && isCollapsed) classes.push('menu-hidden');
         return [...classes, ...classNames];
-    }, [pos.x, isCollapsed, classNames]);
+    }, [pos.x, collapsable, isCollapsed, classNames]);
 
     const getStyle = useMemo(
         () => ({
@@ -212,7 +231,8 @@ const ContextMenuBubbleView: FC<ContextMenuViewProps> = ({
                             // AIR swaps to a separate 45x35 minimized bubble and explicitly
                             // forces a position update even while the pointer is hovering it.
                             forcePositionUpdateRef.current = true;
-                            setIsCollapsed((prev) => !prev);
+                            if (category === RoomObjectCategory.UNIT) keepMenuCollapsed(!isCollapsed);
+                            setIsCollapsed(!isCollapsed);
                         }}
                     />
                 )}

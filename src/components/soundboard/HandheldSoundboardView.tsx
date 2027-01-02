@@ -184,22 +184,29 @@ export const HandheldSoundboardContentView: FC<HandheldSoundboardContentViewProp
                     <div className="octane-handheld-rx-sb__shelf" data-testid="soundboard-shelf">
                         <span className="octane-handheld-rx-sb__shelf-label">{shelfLabel}</span>
                         <div className="octane-handheld-rx-sb__shelf-row">
-                            {shelfSounds.map((sound) => (
-                                <BaseButton
-                                    key={sound.id}
-                                    aria-disabled={isCoolingDown}
-                                    aria-label={sound.name}
-                                    className="octane-handheld-rx-sb__shelf-pill"
-                                    data-playing={sound.id === playingSoundId || undefined}
-                                    data-tone={sound.tone}
-                                    onClick={() => !isCoolingDown && onPlay(sound)}
-                                >
-                                    <span aria-hidden="true" className="octane-handheld-rx-sb__shelf-dot">
-                                        {sound.id === playingSoundId ? <Bars /> : '♪'}
-                                    </span>
-                                    <span className="octane-handheld-rx-sb__shelf-name">{sound.name}</span>
-                                </BaseButton>
-                            ))}
+                            {shelfSounds.map((sound) => {
+                                const heldSeconds = padCooldownSeconds[sound.id] ?? 0;
+                                const held = heldSeconds > 0;
+                                const locked = isCoolingDown || held;
+                                const time = held ? formatSoundboardSeconds(heldSeconds) : '';
+
+                                return (
+                                    <BaseButton
+                                        key={sound.id}
+                                        aria-disabled={locked}
+                                        aria-label={held ? `${sound.name}, ${LocalizeText('soundboard.pad.held', ['time'], [time])}` : sound.name}
+                                        className="octane-handheld-rx-sb__shelf-pill"
+                                        data-playing={sound.id === playingSoundId || undefined}
+                                        data-tone={sound.tone}
+                                        onClick={() => !locked && onPlay(sound)}
+                                    >
+                                        <span aria-hidden="true" className="octane-handheld-rx-sb__shelf-dot">
+                                            {sound.id === playingSoundId ? <Bars /> : '♪'}
+                                        </span>
+                                        <span className="octane-handheld-rx-sb__shelf-name">{held ? `${time} ${sound.name}` : sound.name}</span>
+                                    </BaseButton>
+                                );
+                            })}
                         </div>
                     </div>
                 )}

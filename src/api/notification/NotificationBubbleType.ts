@@ -22,6 +22,7 @@ export const NotificationBubbleType = {
     WIRED: 'wired',
     TREASURE_HUNT: 'treasure_hunt',
     NFT_OPENING: 'nft_opening',
+    PICNIC: 'picnic',
 
     /** The bubble style a server notification asks for: the first name that is a captioned style, else a plain info bubble. */
     resolve(...names: string[]): string {

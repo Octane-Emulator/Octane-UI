@@ -76,4 +76,16 @@ describe('CatalogLayoutSoundMachineView AIR6 playback', () => {
 
         expect(sound.musicController.stop).toHaveBeenCalledWith(3);
     });
+
+    it('plays a song shorter than the usual preview from its start', async () => {
+        sound.musicController.getSongInfo.mockReturnValue({ length: 12000 });
+        render(<CatalogLayoutSoundMachineView page={{} as ICatalogPage} hideNavigation={() => undefined} />);
+
+        const listenButton = await screen.findByRole('button', { name: 'play_preview_button' });
+
+        await waitFor(() => expect(listenButton).toBeEnabled());
+        fireEvent.click(listenButton);
+
+        expect(sound.musicController.playSong).toHaveBeenCalledWith(12, 3, 0, 40, 0, 2);
+    });
 });

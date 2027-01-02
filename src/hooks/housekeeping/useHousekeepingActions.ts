@@ -5,6 +5,7 @@ import {
     HousekeepingErrorKey,
     type HousekeepingReloadTarget,
     type IHousekeepingActionResult,
+    type IHousekeepingRoom,
     type IHousekeepingRoomSettingsInput,
     LocalizeText,
     NotificationBubbleType,
@@ -101,17 +102,15 @@ const validationOr = (key: HousekeepingErrorKey, markDone: (e: string | null, s:
  * pull state via `useHousekeepingStore`.
  */
 export const useHousekeepingActions = () => {
-    const { selectedUser, selectedRoom, markActionPending, markActionDone, setSelectedUser, setSelectedRoom, recordActionMetric, revealPassword } =
-        useHousekeepingStore(
-            'selectedUser',
-            'selectedRoom',
-            'markActionPending',
-            'markActionDone',
-            'setSelectedUser',
-            'setSelectedRoom',
-            'recordActionMetric',
-            'revealPassword'
-        );
+    const { selectedUser, markActionPending, markActionDone, setSelectedUser, setSelectedRoom, recordActionMetric, revealPassword } = useHousekeepingStore(
+        'selectedUser',
+        'markActionPending',
+        'markActionDone',
+        'setSelectedUser',
+        'setSelectedRoom',
+        'recordActionMetric',
+        'revealPassword'
+    );
     const { showSingleBubble } = useNotificationActions();
     // Stable closure-bound runner so every action below stays a
     // one-liner: only the runner thunk + a per-action telemetry
@@ -232,13 +231,12 @@ export const useHousekeepingActions = () => {
 
             const result = await runAction(() => HousekeepingApi.setUserRank(userId, rank, durationSeconds), 'setUserRank');
 
-            if (result && result.ok !== false && selectedUser && selectedUser.id === userId) {
-                setSelectedUser({ ...selectedUser, rank });
-            }
+            // The card may show somebody else, or this user read again, by the time the answer is here.
+            if (result && result.ok !== false) setSelectedUser((current) => (current?.id === userId ? { ...current, rank } : current));
 
             return result;
         },
-        [runAction, markActionDone, selectedUser, setSelectedUser]
+        [runAction, markActionDone, setSelectedUser]
     );
 
     const tradeLockUser = useCallback(
@@ -253,19 +251,25 @@ export const useHousekeepingActions = () => {
     );
 
     // -- ROOM --------------------------------------------------------
+    /** Changes the room page after an action, unless it shows another room by then. */
+    const changeRoom = useCallback(
+        (roomId: number, change: (room: IHousekeepingRoom) => IHousekeepingRoom | null) =>
+            setSelectedRoom((current) => (current?.id === roomId ? change(current) : current)),
+        [setSelectedRoom]
+    );
+
     const openRoom = useCallback(
         async (roomId: number) => {
             if (!validationOr(validatePositiveId(roomId, 'room'), markActionDone)) return null;
 
             const result = await runAction(() => HousekeepingApi.openRoom(roomId), 'openRoom');
 
-            if (result && result.ok !== false && selectedRoom && selectedRoom.id === roomId) {
-                setSelectedRoom({ ...selectedRoom, isLocked: false, settings: selectedRoom.settings ? { ...selectedRoom.settings, state: 0 } : null });
-            }
+            if (result && result.ok !== false)
+                changeRoom(roomId, (room) => ({ ...room, isLocked: false, settings: room.settings ? { ...room.settings, state: 0 } : null }));
 
             return result;
         },
-        [runAction, markActionDone, selectedRoom, setSelectedRoom]
+        [runAction, markActionDone, changeRoom]
     );
 
     const closeRoom = useCallback(
@@ -274,13 +278,12 @@ export const useHousekeepingActions = () => {
 
             const result = await runAction(() => HousekeepingApi.closeRoom(roomId), 'closeRoom');
 
-            if (result && result.ok !== false && selectedRoom && selectedRoom.id === roomId) {
-                setSelectedRoom({ ...selectedRoom, isLocked: true, settings: selectedRoom.settings ? { ...selectedRoom.settings, state: 1 } : null });
-            }
+            if (result && result.ok !== false)
+                changeRoom(roomId, (room) => ({ ...room, isLocked: true, settings: room.settings ? { ...room.settings, state: 1 } : null }));
 
             return result;
         },
-        [runAction, markActionDone, selectedRoom, setSelectedRoom]
+        [runAction, markActionDone, changeRoom]
     );
 
     const saveRoomSettings = useCallback(
@@ -290,24 +293,23 @@ export const useHousekeepingActions = () => {
 
             const result = await runAction(() => HousekeepingApi.saveRoomSettings(roomId, input), 'saveRoomSettings');
 
-            if (result && result.ok !== false && selectedRoom && selectedRoom.id === roomId) {
-                setSelectedRoom({
-                    ...selectedRoom,
+            if (result && result.ok !== false)
+                changeRoom(roomId, (room) => ({
+                    ...room,
                     name: input.name,
                     description: input.description,
                     maxUsers: input.maxUsers,
                     settings: {
-                        state: selectedRoom.settings?.state ?? (selectedRoom.isLocked ? 1 : 0),
+                        state: room.settings?.state ?? (room.isLocked ? 1 : 0),
                         categoryId: input.categoryId,
                         tradeMode: input.tradeMode,
                         tags: input.tags
                     }
-                });
-            }
+                }));
 
             return result;
         },
-        [runAction, markActionDone, selectedRoom, setSelectedRoom]
+        [runAction, markActionDone, changeRoom]
     );
 
     const muteRoom = useCallback(
@@ -345,13 +347,11 @@ export const useHousekeepingActions = () => {
 
             const result = await runAction(() => HousekeepingApi.deleteRoom(roomId), 'deleteRoom');
 
-            if (result && result.ok !== false && selectedRoom && selectedRoom.id === roomId) {
-                setSelectedRoom(null);
-            }
+            if (result && result.ok !== false) changeRoom(roomId, () => null);
 
             return result;
         },
-        [runAction, markActionDone, selectedRoom, setSelectedRoom]
+        [runAction, markActionDone, changeRoom]
     );
 
     // -- ECONOMY -----------------------------------------------------
@@ -519,7 +519,8 @@ export const useHousekeepingActions = () => {
 
     // -- BULK HTTP ACTIONS ------------------------------------------
     // Loop with Promise.allSettled so a single failure doesn't abort
-    // the rest of the batch. Aggregated success/failure counts land
+    // the rest of the batch. HousekeepingApi lets the requests out one
+    // at a time, as fast as the server takes them. Aggregated success/failure counts land
     // in the status banner; per-user errors fall through to the audit
     // log on the server side.
     const runBulk = useCallback(
@@ -550,9 +551,9 @@ export const useHousekeepingActions = () => {
 
             recordActionMetric(`${actionLabel}:bulk`, endedAt - startedAt, failed > 0);
 
-            const summaryKey = failed === 0 ? 'housekeeping.bulk.success' : 'housekeeping.bulk.partial';
+            if (failed === 0) markActionDone(null, 'housekeeping.bulk.success');
+            else markActionDone(ok === 0 ? 'housekeeping.bulk.failed' : 'housekeeping.bulk.partial', null);
 
-            markActionDone(failed > 0 && ok === 0 ? 'housekeeping.bulk.failed' : null, failed === 0 ? summaryKey : null);
             showSingleBubble(`${localizeOrPassthrough('housekeeping.bulk.done')} — ${ok}/${userIds.length}`, NotificationBubbleType.INFO);
 
             return { ok, failed };

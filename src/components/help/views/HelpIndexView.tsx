@@ -21,6 +21,7 @@ import { GuideToolEvent } from '../../../events';
 import { isGuardiansEnabled, useHelp } from '../../../hooks';
 import { useIsHandheld } from '../../../hooks/handheld/useHandheldLayout';
 import { HandheldHelpIndexView } from './HandheldHelpIndexView';
+import { LICENSES_LINK } from './ThirdPartyLicensesView';
 
 /* Official main_help: a 420 px page of sections, each headed by its title: the help of the guides,
    the report of a bully, the self-help links, and the emergency box with its way out of the room. */
@@ -66,6 +67,11 @@ export const HelpIndexView: FC = () => {
     const showSanctionStatus = () => SendMessageComposer(new GetCfhStatusMessageComposer(false));
     const showMyReports = () => SendMessageComposer(new GetMyReportsStatusMessageComposer());
 
+    const showLicenses = () => {
+        CreateLinkEvent(LICENSES_LINK);
+        CreateLinkEvent('help/hide');
+    };
+
     if (isHandheld) {
         return (
             <HandheldHelpIndexView
@@ -77,6 +83,7 @@ export const HelpIndexView: FC = () => {
                 onFaq={openFaq}
                 onHabboWay={openHabboWay}
                 onLeaveRoom={setLeaveRoom}
+                onLicenses={showLicenses}
                 onMyReports={showMyReports}
                 onSafetyBooklet={openSafetyBooklet}
                 onSanctionStatus={showSanctionStatus}
@@ -160,6 +167,9 @@ export const HelpIndexView: FC = () => {
                     </BaseButton>
                     <BaseButton className="octane-help-index__link" type="button" onClick={showMyReports}>
                         {localizeWithFallback('help.main.my.reports.status', 'My reports')}
+                    </BaseButton>
+                    <BaseButton className="octane-help-index__link" type="button" onClick={showLicenses}>
+                        {localizeWithFallback('memenu.settings.other.licenses', 'Third-party licenses')}
                     </BaseButton>
                 </div>
             </div>

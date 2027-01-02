@@ -15,6 +15,8 @@ export const useVariablesExplorerProfile = (client: VariablesWebApiClient, targe
     const [status, setStatus] = useState('');
     const [busy, setBusy] = useState(false);
     const requestId = useRef(0);
+    // Counts the holders shown, so a write that ends late does not show its holder's variables under the next one.
+    const shownHolder = useRef(0);
 
     const reload = async () => {
         const id = ++requestId.current;
@@ -34,6 +36,7 @@ export const useVariablesExplorerProfile = (client: VariablesWebApiClient, targe
     };
 
     const onTargetChange = useEffectEvent(() => {
+        shownHolder.current++;
         setProfile(null);
         void reload();
     });
@@ -44,23 +47,27 @@ export const useVariablesExplorerProfile = (client: VariablesWebApiClient, targe
     const write = async (action: () => Promise<WebApiProfile | unknown>): Promise<boolean> => {
         if (busy) return false;
 
+        const holder = shownHolder.current;
+
         setBusy(true);
 
         try {
             const result = await action();
 
+            if (holder !== shownHolder.current) return true;
+
             if (result && typeof result === 'object' && 'variables' in result) {
                 requestId.current++;
                 setProfile(result as WebApiProfile);
+                setStatus('');
             } else {
+                // Says itself whether it went well.
                 await reload();
             }
 
-            setStatus('');
-
             return true;
         } catch (error) {
-            setStatus(explorerErrorMessage(error));
+            if (holder === shownHolder.current) setStatus(explorerErrorMessage(error));
 
             return false;
         } finally {

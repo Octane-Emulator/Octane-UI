@@ -249,4 +249,22 @@ describe('parseRetryAfter', () => {
         expect(parseRetryAfter('soon', 0)).toBeNull();
         expect(parseRetryAfter(null, 0)).toBeNull();
     });
+
+    it.each([200, 500])('times out when the body of a %i never ends', async (status) => {
+        vi.useFakeTimers();
+
+        const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+            const json = () =>
+                new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))));
+
+            return { ok: status === 200, status, headers: new Headers(), json } as unknown as Response;
+        });
+        const pending = makeClient(fetchImpl as unknown as typeof fetch, { timeoutMs: 500 })
+            .listVariables()
+            .catch((caught) => caught);
+
+        await vi.advanceTimersByTimeAsync(500);
+
+        expect(await pending).toMatchObject({ code: 'timeout' });
+    });
 });

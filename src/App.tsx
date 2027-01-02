@@ -41,6 +41,7 @@ import {
     removeRememberedKeys,
     renewAccessTokenIfDue,
     StoreRememberLoginFromPayload,
+    startWithGraphicsRenderer,
     withRememberLock
 } from './api';
 import { getRoomRenderResolution, isRoomCovered, RoomDrawGate, readHandheldRoomMaxFps } from './api/handheld/handheldRoomRendering';
@@ -412,18 +413,20 @@ export const App: FC = () => {
                 const rawUseBackBuffer = window.OctaneConfig?.['renderer.useBackBuffer'];
                 const useBackBuffer = rawUseBackBuffer === undefined ? true : rawUseBackBuffer === true || rawUseBackBuffer === 'true';
 
-                return PrepareRenderer({
-                    width: Math.floor(width),
-                    height: Math.floor(height),
-                    resolution: getRoomRenderResolution(),
-                    autoDensity: true,
-                    backgroundAlpha: 0,
-                    preference: 'webgl',
-                    eventMode: 'none',
-                    failIfMajorPerformanceCaveat: false,
-                    roundPixels: true,
-                    useBackBuffer
-                });
+                return startWithGraphicsRenderer((preference) =>
+                    PrepareRenderer({
+                        width: Math.floor(width),
+                        height: Math.floor(height),
+                        resolution: getRoomRenderResolution(),
+                        autoDensity: true,
+                        backgroundAlpha: 0,
+                        preference,
+                        eventMode: 'none',
+                        failIfMajorPerformanceCaveat: false,
+                        roundPixels: true,
+                        useBackBuffer
+                    })
+                );
             }),
         [runBootStep]
     );

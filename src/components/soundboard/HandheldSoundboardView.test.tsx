@@ -85,6 +85,19 @@ describe('soundboard on a phone', () => {
         expect(onPlay).not.toHaveBeenCalled();
     });
 
+    test('a held pad is held on the shelf as well', () => {
+        const onPlay = vi.fn();
+
+        renderContent({ onPlay, padCooldownSeconds: { 3: 65 } });
+
+        const pill = within(screen.getByTestId('soundboard-shelf')).getByRole('button', { name: /^Sound 3/ });
+
+        expect(pill).toHaveAttribute('aria-disabled', 'true');
+        expect(pill).toHaveTextContent('1:05');
+        fireEvent.click(pill);
+        expect(onPlay).not.toHaveBeenCalled();
+    });
+
     test('keeps a sound on the shelf from the star of its tile', () => {
         const onToggleFavorite = vi.fn();
 

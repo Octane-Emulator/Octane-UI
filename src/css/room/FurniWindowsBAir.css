@@ -184,8 +184,8 @@
     line-height: 16px;
 }
 
-.octane-furni-gift-opening .gift-message,
-.octane-furni-gift-opening .octane-gift-card .italic,
+.octane-furni-gift-opening .octane-gift-card__message,
+.octane-furni-gift-opening .octane-gift-card__from,
 .octane-furni-gift-opening .octane-furni-gift-opening__message {
     font-size: 12px;
     font-weight: 400;
@@ -300,7 +300,12 @@
 
 .octane-furni-gift-opening .octane-gift-banner.is-trusted {
     background: #186e09;
-    padding-left: 12px;
+}
+
+.octane-furni-gift-opening .octane-gift-banner.is-trusted .octane-gift-banner__icon {
+    flex-basis: 30px;
+    width: 30px;
+    background-image: url("../../assets/images/room-widgets/gift/icon-check-m.png");
 }
 
 .octane-furni-gift-opening .octane-gift-banner.is-untrusted {
@@ -319,6 +324,92 @@
     min-width: 0;
     color: #ffffff;
     white-space: normal;
+}
+
+/* AIR packagecard_new gift_card_container: the 306 x 149 card, the sender in 60 x 140 at 6,2, the message in 190 x 100
+   at 95,31 and the name right-aligned below it. A staff gift has its star (54 x 54, the badge at 10,10) over the head. */
+.octane-gift-card {
+    position: relative;
+    flex: none;
+    width: 306px;
+    height: 149px;
+    color: #000000;
+    text-align: left;
+}
+
+.octane-gift-card img {
+    display: block;
+    max-width: none;
+    image-rendering: var(--octane-pixel-art, pixelated);
+}
+
+.octane-gift-card__image {
+    position: absolute;
+    inset: 0;
+    width: 306px;
+    height: 149px;
+}
+
+.octane-gift-card__sender {
+    position: absolute;
+    top: 2px;
+    left: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 140px;
+    overflow: hidden;
+}
+
+.octane-gift-card__sender .octane-gift-card__head {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+}
+
+.octane-gift-card__staff {
+    position: relative;
+    flex: none;
+    width: 54px;
+    height: 54px;
+}
+
+.octane-gift-card__staff img {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.octane-gift-card__staff img + img {
+    top: 10px;
+    left: 10px;
+}
+
+.octane-gift-card__message {
+    position: absolute;
+    top: 31px;
+    left: 95px;
+    width: 190px;
+    max-height: 80px;
+    margin: 0;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.octane-gift-card__from {
+    position: absolute;
+    top: 112px;
+    left: 95px;
+    width: 190px;
+    overflow: hidden;
+    font-style: italic;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /*

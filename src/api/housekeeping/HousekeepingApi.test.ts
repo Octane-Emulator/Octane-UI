@@ -59,6 +59,8 @@ describe('housekeeping lookups match their own reply', () => {
         const byId = HousekeepingApi.findUserById(7);
         const byName = HousekeepingApi.findUserByName('Bob');
 
+        await settle();
+
         let idSettled = false;
         let nameSettled = false;
 
@@ -86,6 +88,8 @@ describe('housekeeping lookups match their own reply', () => {
     it('settles on a not-found reply, which carries no user to compare', async () => {
         const pending = HousekeepingApi.findUserById(7);
 
+        // The same kind of lookup was sent a moment ago: this one leaves when the server hears it again.
+        await new Promise((resolve) => setTimeout(resolve, 600));
         mockEventDispatcher.dispatchEvent(detailEvent(null) as never);
 
         expect(await pending).toBeNull();
